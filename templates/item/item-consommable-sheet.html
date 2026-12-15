@@ -1,0 +1,40 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge bdl-badge-fort">Consommable</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Catégorie</label>
+        <select name="system.sousType">
+          <option value="medicament" {{#if (eq system.sousType 'medicament')}}selected{{/if}}>Médicament / Médical</option>
+          <option value="drogue" {{#if (eq system.sousType 'drogue')}}selected{{/if}}>Drogue / Stimulant</option>
+          <option value="alcool" {{#if (eq system.sousType 'alcool')}}selected{{/if}}>Alcool / Tabac</option>
+          <option value="nourriture" {{#if (eq system.sousType 'nourriture')}}selected{{/if}}>Nourriture / Boisson</option>
+          <option value="autre" {{#if (eq system.sousType 'autre')}}selected{{/if}}>Autre</option>
+        </select>
+        <label>Charges (act. / max) & Qté</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.charges" value="{{system.charges}}" min="0" style="width:55px" /> /
+          <input type="number" name="system.chargesMax" value="{{system.chargesMax}}" min="1" style="width:55px" />
+          <span>Qté</span><input type="number" name="system.quantite" value="{{system.quantite}}" min="0" style="width:55px" />
+        </div>
+        <label>Soin PV (ex: 1d8+2)</label><input type="text" name="system.soinPV" value="{{system.soinPV}}" />
+        <label>Toxicité (DD Immunité)</label><input type="number" name="system.toxicite" value="{{system.toxicite}}" min="0" />
+        <label>Pouvoir Addictogène</label><input type="number" name="system.pouvoirAddictogene" value="{{system.pouvoirAddictogene}}" min="0" />
+        <label>Durée</label><input type="text" name="system.duree" value="{{system.duree}}" />
+        <label>Complexité / Prix (¤)</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.complexite" value="{{system.complexite}}" min="0" style="width:65px" />
+          <input type="number" name="system.prix" value="{{system.prix}}" min="0" style="width:85px" /> ¤
+        </div>
+        <label>Effet</label><input type="text" name="system.effet" value="{{system.effet}}" />
+      </div>
+    </div>
+    <div class="bdl-panel"><textarea name="system.description" rows="4" style="width:100%">{{system.description}}</textarea></div>
+  </section>
+</div>

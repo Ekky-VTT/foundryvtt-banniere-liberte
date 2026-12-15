@@ -1,0 +1,50 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge">Module utilitaire</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Activation</label>
+        <select name="system.activation">
+          <option value="action" {{#if (eq system.activation 'action')}}selected{{/if}}>Action de bord / Manœuvre</option>
+          <option value="automatique" {{#if (eq system.activation 'automatique')}}selected{{/if}}>Automatique (Passif)</option>
+        </select>
+        <label>Clé mécanique</label>
+        <select name="system.cleMecanique">
+          <option value="" {{#if (eq system.cleMecanique '')}}selected{{/if}}>— Générique —</option>
+          <option value="amplificateur" {{#if (eq system.cleMecanique 'amplificateur')}}selected{{/if}}>Amplificateur rosadien (Bouclier ×2)</option>
+          <option value="decom" {{#if (eq system.cleMecanique 'decom')}}selected{{/if}}>Antenne DECOM (Brouillage +3)</option>
+          <option value="camoufleur" {{#if (eq system.cleMecanique 'camoufleur')}}selected{{/if}}>Camoufleur (Brouillage ×2)</option>
+          <option value="contreMesures" {{#if (eq system.cleMecanique 'contreMesures')}}selected{{/if}}>Contre-mesures</option>
+          <option value="generateurSecours" {{#if (eq system.cleMecanique 'generateurSecours')}}selected{{/if}}>Générateur de secours</option>
+          <option value="optimisateurGist" {{#if (eq system.cleMecanique 'optimisateurGist')}}selected{{/if}}>Optimisateur d'interscission</option>
+          <option value="pilotageAssiste" {{#if (eq system.cleMecanique 'pilotageAssiste')}}selected{{/if}}>Pilotage assisté (Maniabilité -4)</option>
+          <option value="tourelle" {{#if (eq system.cleMecanique 'tourelle')}}selected{{/if}}>Tourelle</option>
+          <option value="extracteur" {{#if (eq system.cleMecanique 'extracteur')}}selected{{/if}}>Extracteur</option>
+          <option value="gravigrappin" {{#if (eq system.cleMecanique 'gravigrappin')}}selected{{/if}}>Gravigrappin</option>
+        </select>
+        <label>État & Installation</label>
+        <div class="bdl-meta-row">
+          <select name="system.etat">
+            <option value="ok" {{#if (eq system.etat 'ok')}}selected{{/if}}>Opérationnel</option>
+            <option value="endommage" {{#if (eq system.etat 'endommage')}}selected{{/if}}>Endommagé (▼)</option>
+            <option value="detruit" {{#if (eq system.etat 'detruit')}}selected{{/if}}>Détruit</option>
+          </select>
+          <label><input type="checkbox" name="system.installe" {{checked system.installe}} /> Installé</label>
+        </div>
+        <label>Complexité / Prix (¤)</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.complexite" value="{{system.complexite}}" min="0" style="width:65px" />
+          <input type="number" name="system.prix" value="{{system.prix}}" min="0" style="width:100px" /> ¤
+        </div>
+        <label>Effet</label><input type="text" name="system.effet" value="{{system.effet}}" />
+      </div>
+    </div>
+    <div class="bdl-panel"><textarea name="system.description" rows="4" style="width:100%">{{system.description}}</textarea></div>
+  </section>
+</div>

@@ -1,0 +1,42 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge">Trait</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Catégorie</label>
+        <select name="system.categorie">
+          <option value="positif" {{#if (eq system.categorie 'positif')}}selected{{/if}}>Positif</option>
+          <option value="negatif" {{#if (eq system.categorie 'negatif')}}selected{{/if}}>Négatif</option>
+        </select>
+        <label>Coût (négatif si défaut)</label><input type="number" name="system.cout" value="{{system.cout}}" />
+        <label>Paramètre (Objet / Attribut)</label><input type="text" name="system.parametre" value="{{system.parametre}}" />
+        <label>Clé mécanique (optionnel)</label><input type="text" name="system.cleMecanique" value="{{system.cleMecanique}}" placeholder="ex: poissard, ambidextre, athletique" />
+        <label>Bonus budget Capacités</label><input type="number" name="system.modifiers.budgetCapacites" value="{{system.modifiers.budgetCapacites}}" />
+      </div>
+    </div>
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Modificateurs de Secondaires</span></div>
+      <div class="bdl-grid-4">
+        <div class="bdl-field"><label>PV</label><input type="number" name="system.modifiers.secondaires.pv" value="{{system.modifiers.secondaires.pv}}" /></div>
+        <div class="bdl-field"><label>RDC</label><input type="number" name="system.modifiers.secondaires.rdc" value="{{system.modifiers.secondaires.rdc}}" /></div>
+        <div class="bdl-field"><label>Carrure</label><input type="number" name="system.modifiers.secondaires.carrure" value="{{system.modifiers.secondaires.carrure}}" /></div>
+        <div class="bdl-field"><label>Rapidité</label><input type="number" name="system.modifiers.secondaires.rapidite" value="{{system.modifiers.secondaires.rapidite}}" /></div>
+        <div class="bdl-field"><label>Rés. Phys.</label><input type="number" name="system.modifiers.secondaires.resPhys" value="{{system.modifiers.secondaires.resPhys}}" /></div>
+        <div class="bdl-field"><label>Esquive</label><input type="number" name="system.modifiers.secondaires.esquive" value="{{system.modifiers.secondaires.esquive}}" /></div>
+        <div class="bdl-field"><label>Rés. Ment.</label><input type="number" name="system.modifiers.secondaires.resMent" value="{{system.modifiers.secondaires.resMent}}" /></div>
+        <div class="bdl-field"><label>Aplomb</label><input type="number" name="system.modifiers.secondaires.aplomb" value="{{system.modifiers.secondaires.aplomb}}" /></div>
+        <div class="bdl-field"><label>Seuil Bless.</label><input type="number" name="system.modifiers.secondaires.sb" value="{{system.modifiers.secondaires.sb}}" /></div>
+      </div>
+    </div>
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Notes personnelles</span></div>
+      <textarea name="system.description" rows="4" style="width:100%">{{system.description}}</textarea>
+    </div>
+  </section>
+</div>

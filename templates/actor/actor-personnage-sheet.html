@@ -1,0 +1,454 @@
+<div class="bdl-root">
+  <!-- EN-TÊTE ATHOS -->
+  <header class="bdl-header">
+    <img class="bdl-portrait" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" title="Changer le portrait" />
+
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{actor.name}}" placeholder="Nom du personnage" />
+      <div class="bdl-meta-row">
+        <label class="bdl-meta-field">Navire <input type="text" name="system.identite.navire" value="{{system.identite.navire}}" placeholder="Vaisseau" /></label>
+        <label class="bdl-meta-field">Âge <input type="text" name="system.identite.age" value="{{system.identite.age}}" style="width:65px" /></label>
+        <label class="bdl-meta-field">Concept <input type="text" name="system.identite.concept" value="{{system.identite.concept}}" style="width:160px" /></label>
+      </div>
+      <div class="bdl-meta-row">
+        <label class="bdl-meta-field" style="flex:1">Crimes <input type="text" name="system.identite.crimes" value="{{system.identite.crimes}}" style="flex:1;width:auto" placeholder="Antécédents & chefs d'accusation" /></label>
+        {{#if system.profil.estAutomo}}<span class="bdl-badge bdl-badge-amber">Automo{{#if system.profil.estDeplombe}} (Déplombé){{/if}}</span>{{/if}}
+        {{#if system.profil.estCyborgComplet}}<span class="bdl-badge">Cyborg complet</span>{{/if}}
+        {{#if system.profil.estCyborgPartiel}}<span class="bdl-badge">Cyborg partiel</span>{{/if}}
+        {{#if system.profil.estShahmarane}}<span class="bdl-badge bdl-badge-amber">Shâhmârâne</span>{{/if}}
+      </div>
+    </div>
+
+    <div class="bdl-header-right">
+      <div class="bdl-bounty-box" title="DD Chasseurs : {{derived.primeChasseurDD}} | Caractère (Cit/US/Loi/Pir): +{{derived.primeSocial.caractere.citoyen}}/+{{derived.primeSocial.caractere.unionSolaire}}/+{{derived.primeSocial.caractere.loi}}/+{{derived.primeSocial.caractere.pirate}} | Prestance : {{derived.primeSocial.prestance.citoyen}}/{{derived.primeSocial.prestance.unionSolaire}}/{{derived.primeSocial.prestance.loi}}/+{{derived.primeSocial.prestance.pirate}}">
+        <span class="bdl-bounty-label"><i class="fa-solid fa-skull"></i> Prime (DD Chasseurs {{derived.primeChasseurDD}})</span>
+        <div class="bdl-bounty-input-row">
+          <input type="number" name="system.prime" value="{{system.prime}}" min="0" step="500" />
+          <span>¤</span>
+          <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-amber" data-action="rollChasseurs" title="Tester l'alerte Chasseurs de primes"><i class="fa-solid fa-crosshairs"></i></button>
+        </div>
+      </div>
+      <div class="bdl-economy-row">
+        <label class="bdl-pill-stat" title="Pécule en Solars"><span>¤</span><input type="number" name="system.solars" value="{{system.solars}}" min="0" /></label>
+        <label class="bdl-pill-stat" title="Points de Progression (1 PP = +1 Capacité)"><span>PP</span><input type="number" name="system.pp" value="{{system.pp}}" min="0" style="width:48px" /></label>
+        <button type="button" class="bdl-btn bdl-btn-sm" data-action="openShop" title="Ouvrir le Spatioport"><i class="fa-solid fa-store"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ONGLETS -->
+  <nav class="bdl-tabs">
+    <button type="button" class="bdl-tab {{#if (eq activeTab 'principal')}}active{{/if}}" data-action="switchTab" data-tab="principal"><i class="fa-solid fa-id-card"></i> Principal</button>
+    <button type="button" class="bdl-tab {{#if (eq activeTab 'combat')}}active{{/if}}" data-action="switchTab" data-tab="combat"><i class="fa-solid fa-crosshairs"></i> Combat & Santé</button>
+    <button type="button" class="bdl-tab {{#if (eq activeTab 'inventaire')}}active{{/if}}" data-action="switchTab" data-tab="inventaire"><i class="fa-solid fa-box-open"></i> Inventaire ({{system.secondaires.inventaire.value}}/{{system.secondaires.inventaire.max}})</button>
+    <button type="button" class="bdl-tab {{#if (eq activeTab 'bio')}}active{{/if}}" data-action="switchTab" data-tab="bio"><i class="fa-solid fa-book"></i> Profil & Notes</button>
+  </nav>
+
+  <!-- CONTENU DÉFILABLE -->
+  <section class="bdl-scroll">
+    {{#if (eq activeTab 'principal')}}
+      <!-- 7 ATTRIBUTS -->
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span><i class="fa-solid fa-sliders"></i> Attributs (Moteur 3d — 1d6 + Valeur)</span>
+          <span class="bdl-hint">Cliquez sur un Attribut pour lancer le dé</span>
+        </div>
+        <div class="bdl-grid-7">
+          {{#each attributs}}
+            <div class="bdl-attr-card {{#if this.isFortune}}is-fortune{{/if}}">
+              <button type="button" class="bdl-attr-roll" data-action="rollAttribut" data-attr="{{this.key}}" title="{{this.linked}}">{{this.label}}</button>
+              <div class="bdl-attr-total">{{this.data.total}}</div>
+              {{#if this.isFortune}}
+                <div class="bdl-attr-base-row">
+                  <input type="number" name="system.attributs.fortune.value" value="{{this.data.value}}" min="0" title="Dés de Fortune disponibles" />
+                  <span>/</span>
+                  <input type="number" name="system.attributs.fortune.max" value="{{this.data.max}}" min="0" max="10" title="Score max de Fortune" />
+                </div>
+              {{else}}
+                <div class="bdl-attr-base-row">
+                  <span>Base</span>
+                  <input type="number" name="system.attributs.{{this.key}}.value" value="{{this.data.value}}" min="0" max="10" />
+                </div>
+                <div class="bdl-tri-row">
+                  <label class="bdl-tri-check fort" title="▲ Fortune permanent"><input type="checkbox" name="system.attributs.{{this.key}}.fortune" {{checked this.data.fortune}} />▲</label>
+                  <label class="bdl-tri-check adv" title="▼ Adversité permanent"><input type="checkbox" name="system.attributs.{{this.key}}.adversite" {{checked this.data.adversite}} />▼</label>
+                </div>
+              {{/if}}
+            </div>
+          {{/each}}
+        </div>
+      </div>
+
+      <!-- JAUGES PV / RDC & 7 SECONDAIRES -->
+      <div class="bdl-grid-2">
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span><i class="fa-solid fa-heart-pulse"></i> Jauges Vitales (Plafond PJ : 20 PV / 8 RDC)</span>
+            <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-success" data-action="openBivouac"><i class="fa-solid fa-campground"></i> Bivouac</button>
+          </div>
+          <div class="bdl-grid-2">
+            <div class="bdl-gauge-box">
+              <div class="bdl-gauge-header">
+                <strong>Points de Vie</strong>
+                <span><input type="number" name="system.secondaires.pv.value" value="{{system.secondaires.pv.value}}" style="width:46px;text-align:center" /> / <strong>{{system.secondaires.pv.max}}</strong></span>
+              </div>
+              <div class="bdl-gauge-bar"><div class="bdl-gauge-fill pv" style="width:{{pvPct}}%"></div></div>
+            </div>
+            <div class="bdl-gauge-box">
+              <div class="bdl-gauge-header">
+                <strong>Dernière Chance</strong>
+                <span><input type="number" name="system.secondaires.rdc.value" value="{{system.secondaires.rdc.value}}" min="0" style="width:46px;text-align:center" /> / <strong>{{system.secondaires.rdc.max}}</strong></span>
+              </div>
+              <div class="bdl-gauge-bar"><div class="bdl-gauge-fill rdc" style="width:{{rdcPct}}%"></div></div>
+            </div>
+          </div>
+          <div class="bdl-grid-3 bdl-mt-sm">
+            <div class="bdl-sec-card"><span class="bdl-sec-label">Rés. Physique</span><span class="bdl-sec-val">{{system.secondaires.resPhys.value}}</span><span class="bdl-sec-sub">+{{system.secondaires.esquive.value}} Esquive</span></div>
+            <div class="bdl-sec-card"><span class="bdl-sec-label">Rés. Mentale</span><span class="bdl-sec-val">{{system.secondaires.resMent.value}}</span></div>
+            <div class="bdl-sec-card"><span class="bdl-sec-label">Aplomb</span><span class="bdl-sec-val">{{system.secondaires.aplomb.value}}</span></div>
+            <div class="bdl-sec-card"><span class="bdl-sec-label">Seuil Blessure</span><span class="bdl-sec-val">{{system.secondaires.sb.value}}</span></div>
+            <div class="bdl-sec-card"><span class="bdl-sec-label">Carrure</span><span class="bdl-sec-val">{{system.secondaires.carrure.value}}</span></div>
+            <div class="bdl-sec-card"><span class="bdl-sec-label">Rapidité</span><span class="bdl-sec-val">{{system.secondaires.rapidite.value}} m</span><span class="bdl-sec-sub">Sprint {{#if derived.canSprint}}{{derived.sprint}}m{{else}}—{{/if}} · Saut {{#if derived.canJump}}{{derived.saut}}m{{else}}—{{/if}}</span></div>
+          </div>
+          <div class="bdl-meta-row bdl-mt-sm">
+            <label class="bdl-meta-field">Pesanteur :
+              <select name="system.gravite">
+                {{#each graviteModes}}
+                  <option value="{{@key}}" {{#if (eq ../system.gravite @key)}}selected{{/if}}>{{this.label}}</option>
+                {{/each}}
+              </select>
+            </label>
+            <span class="bdl-hint">Apnée : <strong>{{derived.apneeMinutes}} min</strong></span>
+          </div>
+        </div>
+
+        <!-- CAPACITÉS (10 EMPLACEMENTS MAX) -->
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span><i class="fa-solid fa-star"></i> Capacités ({{derived.capacitesCount}} / {{derived.capacitesMax}})</span>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="addQuickCapacite"><i class="fa-solid fa-plus"></i> Ajouter</button>
+          </div>
+          <div class="bdl-item-list">
+            {{#each capacites}}
+              <div class="bdl-item-row">
+                <div class="bdl-item-left">
+                  <button type="button" class="bdl-btn bdl-btn-sm" data-action="rollCapacite" data-item-id="{{this.id}}" title="Lancer 1d10 + {{this.system.valeur}}">
+                    <i class="fa-solid fa-dice-d20"></i> {{this.system.valeur}}
+                  </button>
+                  <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}{{#if this.system.specialisation}} ({{this.system.specialisation}}){{/if}}</span>
+                  {{#if this.system.passif}}<span class="bdl-badge">Passif</span>{{/if}}
+                  {{#if this.system.fortune}}<span class="bdl-badge bdl-badge-fort">▲</span>{{/if}}
+                  {{#if this.system.adversite}}<span class="bdl-badge bdl-badge-adv">▼</span>{{/if}}
+                </div>
+                <div class="bdl-item-controls">
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-amber" data-action="upgradeCapacite" data-item-id="{{this.id}}" title="Dépenser 1 PP (+1 rang)">+1 PP</button>
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            {{else}}
+              <p class="bdl-hint">Aucune Capacité inscrite. Cliquez sur « Ajouter » ou glissez-déposez depuis un compendium.</p>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+
+      <!-- ORIGINE, ANTÉCÉDENT & TRAITS -->
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span><i class="fa-solid fa-dna"></i> Origine, Antécédent & Traits</span>
+          <div class="bdl-item-controls">
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="origine">+ Origine</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="antecedent">+ Antécédent</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="trait">+ Trait</button>
+          </div>
+        </div>
+        <div class="bdl-grid-3">
+          <div>
+            <div class="bdl-hint">Origine</div>
+            {{#each origines}}
+              <div class="bdl-item-row bdl-mt-sm">
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            {{/each}}
+          </div>
+          <div>
+            <div class="bdl-hint">Antécédent</div>
+            {{#each antecedents}}
+              <div class="bdl-item-row bdl-mt-sm">
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}} ({{formatSolars this.system.prime}})</span>
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            {{/each}}
+          </div>
+          <div>
+            <div class="bdl-hint">Traits ({{traits.length}})</div>
+            <div class="bdl-item-list bdl-mt-sm">
+              {{#each traits}}
+                <div class="bdl-item-row">
+                  <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}{{#if this.system.parametre}} ({{this.system.parametre}}){{/if}}</span>
+                  <div class="bdl-item-controls">
+                    <span class="bdl-badge {{#if (eq this.system.categorie 'negatif')}}bdl-badge-adv{{else}}bdl-badge-fort{{/if}}">{{this.system.cout}}</span>
+                    <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </div>
+              {{/each}}
+            </div>
+          </div>
+        </div>
+      </div>
+    {{/if}}
+
+    {{#if (eq activeTab 'combat')}}
+      <!-- POSTURES & ACTIONS RAPIDES -->
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span><i class="fa-solid fa-shield-halved"></i> Postures & Actions de Combat</span>
+          <div class="bdl-item-controls">
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="rollMainsNues"><i class="fa-solid fa-hand-fist"></i> Mains nues</button>
+            {{#if canAkimbo}}<button type="button" class="bdl-btn bdl-btn-sm bdl-btn-amber" data-action="rollAkimbo"><i class="fa-solid fa-gun"></i> Style Akimbo</button>{{/if}}
+            <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="rollBlessure"><i class="fa-solid fa-kit-medical"></i> Table Blessures (1d10)</button>
+            <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-warn" data-action="rollEquipDamage"><i class="fa-solid fa-wrench"></i> Endommager (1d8)</button>
+          </div>
+        </div>
+        <div class="bdl-status-grid">
+          <label class="bdl-status-chip {{#if system.sante.defenseTotale}}active{{/if}}"><input type="checkbox" name="system.sante.defenseTotale" {{checked system.sante.defenseTotale}} /> Défense totale (Rés. Phys. ×2)</label>
+          <label class="bdl-status-chip {{#if system.sante.prudenceExcessiveActive}}active{{/if}}"><input type="checkbox" name="system.sante.prudenceExcessiveActive" {{checked system.sante.prudenceExcessiveActive}} /> Prudence excessive (▼ actions, Rés. ×2)</label>
+          <label class="bdl-status-chip {{#if system.sante.temporiser}}active{{/if}}"><input type="checkbox" name="system.sante.temporiser" {{checked system.sante.temporiser}} /> Temporiser (agit dernier, +1 ▲ ce tour)</label>
+        </div>
+      </div>
+
+      <!-- ARMES & PROTECTIONS ÉQUIPÉES -->
+      <div class="bdl-grid-2">
+        <div class="bdl-panel">
+          <div class="bdl-panel-title"><span><i class="fa-solid fa-gun"></i> Armes équipées</span></div>
+          <div class="bdl-item-list">
+            {{#each armesEquipees}}
+              <div class="bdl-item-row {{#if this.system.endommage}}is-damaged{{/if}}">
+                <div class="bdl-item-left">
+                  <button type="button" class="bdl-btn bdl-btn-sm" data-action="rollArme" data-item-id="{{this.id}}"><i class="fa-solid fa-crosshairs"></i> Tirer</button>
+                  <div>
+                    <div class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</div>
+                    <div class="bdl-item-meta">CD {{this.system.cd}} · {{this.system.mains}}{{#if this.system.nonLethal}} · NL{{/if}}{{#if (gt this.system.tirsMax 0)}} · Tirs {{this.system.tirsActuels}}/{{this.system.tirsMax}}{{/if}}</div>
+                  </div>
+                </div>
+                <div class="bdl-item-controls">
+                  {{#if (gt this.system.tirsMax 0)}}<button type="button" class="bdl-btn bdl-btn-sm" data-action="reloadArme" data-item-id="{{this.id}}" title="Recharger (1 Geste)"><i class="fa-solid fa-rotate"></i></button>{{/if}}
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-warn" data-action="toggleDamageItem" data-item-id="{{this.id}}" title="Basculer Endommagé"><i class="fa-solid fa-wrench"></i></button>
+                </div>
+              </div>
+            {{else}}
+              <p class="bdl-hint">Aucune arme équipée (cochez « Équipé » dans l'onglet Inventaire).</p>
+            {{/each}}
+          </div>
+        </div>
+
+        <div class="bdl-panel">
+          <div class="bdl-panel-title"><span><i class="fa-solid fa-vest"></i> Armures & Accessoires équipés</span></div>
+          <div class="bdl-item-list">
+            {{#each armuresEquipees}}
+              <div class="bdl-item-row {{#if this.system.endommage}}is-damaged{{/if}}">
+                <div class="bdl-item-left">
+                  <span class="bdl-badge">CP +{{this.system.cp}}</span>
+                  <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                </div>
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-warn" data-action="toggleDamageItem" data-item-id="{{this.id}}" title="Basculer Endommagée"><i class="fa-solid fa-wrench"></i></button>
+              </div>
+            {{/each}}
+            {{#each accessoiresEquipes}}
+              <div class="bdl-item-row {{#if this.system.endommage}}is-damaged{{/if}}">
+                <div class="bdl-item-left">
+                  <span class="bdl-badge bdl-badge-amber">Acc.</span>
+                  <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}{{#if this.system.estScaphandre}} (O₂ {{this.system.oxygeneActuel}}/{{this.system.oxygeneMax}}){{/if}}</span>
+                </div>
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-warn" data-action="toggleDamageItem" data-item-id="{{this.id}}"><i class="fa-solid fa-wrench"></i></button>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+
+      <!-- ÉTATS, BLESSURES LOCALISÉES, RADIATIONS & MALADIES -->
+      <div class="bdl-grid-2">
+        <div class="bdl-panel">
+          <div class="bdl-panel-title"><span><i class="fa-solid fa-bandage"></i> Blessures localisées (cliquer pour basculer 0/1/2)</span></div>
+          <div class="bdl-grid-2">
+            {{#each blessuresList}}
+              <button type="button" class="bdl-wound-card {{#if (eq this.val 1)}}w1{{/if}} {{#if (eq this.val 2)}}w2{{/if}}" data-action="cycleWound" data-zone="{{this.key}}">
+                <span>{{this.label}}</span>
+                <strong>{{this.val}} / 2</strong>
+              </button>
+            {{/each}}
+          </div>
+          <div class="bdl-panel-title bdl-mt-sm"><span>États de combat</span></div>
+          <div class="bdl-status-grid">
+            <label class="bdl-status-chip {{#if system.sante.etats.immobilise}}active{{/if}}"><input type="checkbox" name="system.sante.etats.immobilise" {{checked system.sante.etats.immobilise}} /> Immobilisé</label>
+            <label class="bdl-status-chip {{#if system.sante.etats.paralyse}}active{{/if}}"><input type="checkbox" name="system.sante.etats.paralyse" {{checked system.sante.etats.paralyse}} /> Paralysé</label>
+            <label class="bdl-status-chip {{#if system.sante.etats.renverse}}active{{/if}}"><input type="checkbox" name="system.sante.etats.renverse" {{checked system.sante.etats.renverse}} /> Renversé</label>
+            <label class="bdl-status-chip {{#if system.sante.etats.horsCombat}}active{{/if}}"><input type="checkbox" name="system.sante.etats.horsCombat" {{checked system.sante.etats.horsCombat}} /> Hors de combat</label>
+            <label class="bdl-status-chip {{#if system.sante.etats.inconscient}}active{{/if}}"><input type="checkbox" name="system.sante.etats.inconscient" {{checked system.sante.etats.inconscient}} /> Inconscient</label>
+            <label class="bdl-status-chip {{#if system.sante.etats.etatCritique}}active{{/if}}"><input type="checkbox" name="system.sante.etats.etatCritique" {{checked system.sante.etats.etatCritique}} /> État critique</label>
+            <label class="bdl-status-chip {{#if system.sante.etats.portesMort}}active{{/if}}"><input type="checkbox" name="system.sante.etats.portesMort" {{checked system.sante.etats.portesMort}} /> Portes de la mort</label>
+          </div>
+        </div>
+
+        <div class="bdl-panel">
+          <div class="bdl-panel-title"><span><i class="fa-solid fa-radiation"></i> Radiations & Maladies spatiales</span></div>
+          <div class="bdl-form-grid">
+            <label>Exposition Radiations</label>
+            <select name="system.sante.radiations.niveau">
+              {{#each radiationNiveaux}}
+                <option value="{{@key}}" {{#if (eq ../system.sante.radiations.niveau @key)}}selected{{/if}}>{{this.label}}</option>
+              {{/each}}
+            </select>
+            <label>Malus PV max cumulé</label>
+            <input type="number" name="system.sante.radiations.malusPvMax" value="{{system.sante.radiations.malusPvMax}}" min="0" />
+          </div>
+          <div class="bdl-item-list bdl-mt-sm">
+            {{#each maladiesList}}
+              <div class="bdl-item-row">
+                <div>
+                  <strong>{{this.label}}</strong> <span class="bdl-hint">(Vir. {{this.virulence}} — {{this.effetCourt}})</span>
+                </div>
+                <select name="system.sante.maladies.{{this.key}}">
+                  <option value="aucune" {{#if (eq this.etat 'aucune')}}selected{{/if}}>Sain</option>
+                  <option value="legere" {{#if (eq this.etat 'legere')}}selected{{/if}}>Légère</option>
+                  <option value="grave" {{#if (eq this.etat 'grave')}}selected{{/if}}>Grave</option>
+                </select>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+    {{/if}}
+
+    {{#if (eq activeTab 'inventaire')}}
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span><i class="fa-solid fa-boxes-stacked"></i> Cases d'Inventaire : {{system.secondaires.inventaire.value}} / {{system.secondaires.inventaire.max}}{{#if derived.inventaireSurcharge}} <strong class="bdl-alert-danger">(SURCHARGE !)</strong>{{/if}}</span>
+          <div class="bdl-item-controls">
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="arme">+ Arme</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="armure">+ Armure</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="accessoire">+ Accessoire</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="activable">+ Activable</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="consommable">+ Conso.</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="materiel">+ Matériel</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="munition">+ Munition</button>
+          </div>
+        </div>
+
+        <div class="bdl-item-list">
+          {{#each armes}}
+            <div class="bdl-item-row {{#if this.system.endommage}}is-damaged{{/if}}">
+              <div class="bdl-item-left">
+                <span class="bdl-badge">Arme</span>
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                <span class="bdl-item-meta">CD {{this.system.cd}} · {{this.system.mains}} · {{formatSolars this.system.prix}}</span>
+              </div>
+              <div class="bdl-item-controls">
+                <button type="button" class="bdl-btn bdl-btn-sm {{#if this.system.equipe}}bdl-btn-active{{/if}}" data-action="toggleEquip" data-item-id="{{this.id}}">{{#if this.system.equipe}}Équipée{{else}}Équiper{{/if}}</button>
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          {{/each}}
+          {{#each armures}}
+            <div class="bdl-item-row">
+              <div class="bdl-item-left">
+                <span class="bdl-badge">Armure</span>
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                <span class="bdl-item-meta">CP +{{this.system.cp}} · {{this.system.categorie}} · {{formatSolars this.system.prix}}</span>
+              </div>
+              <div class="bdl-item-controls">
+                <button type="button" class="bdl-btn bdl-btn-sm {{#if this.system.equipe}}bdl-btn-active{{/if}}" data-action="toggleEquip" data-item-id="{{this.id}}">{{#if this.system.equipe}}Portée{{else}}Porter{{/if}}</button>
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          {{/each}}
+          {{#each accessoires}}
+            <div class="bdl-item-row">
+              <div class="bdl-item-left">
+                <span class="bdl-badge bdl-badge-amber">Accessoire</span>
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                <span class="bdl-item-meta">{{#if (gt this.system.cp 0)}}CP +{{this.system.cp}} · {{/if}}{{formatSolars this.system.prix}}</span>
+              </div>
+              <div class="bdl-item-controls">
+                <button type="button" class="bdl-btn bdl-btn-sm {{#if this.system.equipe}}bdl-btn-active{{/if}}" data-action="toggleEquip" data-item-id="{{this.id}}">{{#if this.system.equipe}}Équipé{{else}}Équiper{{/if}}</button>
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          {{/each}}
+          {{#each activables}}
+            <div class="bdl-item-row">
+              <div class="bdl-item-left">
+                <span class="bdl-badge">Activable</span>
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                <span class="bdl-item-meta">{{this.system.capaciteLiee}} · Comp. {{this.system.complexite}}</span>
+              </div>
+              <div class="bdl-item-controls">
+                <button type="button" class="bdl-btn bdl-btn-sm" data-action="useActivable" data-item-id="{{this.id}}"><i class="fa-solid fa-bolt"></i> Activer</button>
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          {{/each}}
+          {{#each consommables}}
+            <div class="bdl-item-row">
+              <div class="bdl-item-left">
+                <span class="bdl-badge bdl-badge-fort">Conso.</span>
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                <span class="bdl-item-meta">Charges {{this.system.charges}}/{{this.system.chargesMax}} · Qté {{this.system.quantite}}</span>
+              </div>
+              <div class="bdl-item-controls">
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-success" data-action="useConsommable" data-item-id="{{this.id}}"><i class="fa-solid fa-capsules"></i> Utiliser</button>
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          {{/each}}
+          {{#each materiels}}
+            <div class="bdl-item-row">
+              <div class="bdl-item-left">
+                <span class="bdl-badge">Matériel</span>
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                <span class="bdl-item-meta">{{#if this.system.illimite}}Illimité{{else}}Usages {{this.system.usages}}/{{this.system.usagesMax}}{{/if}}</span>
+              </div>
+              <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          {{/each}}
+          {{#each munitions}}
+            <div class="bdl-item-row">
+              <div class="bdl-item-left">
+                <span class="bdl-badge bdl-badge-amber">Munition</span>
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                <span class="bdl-item-meta">Qté : {{this.system.quantite}} (5 / case)</span>
+              </div>
+              <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    {{/if}}
+
+    {{#if (eq activeTab 'bio')}}
+      <div class="bdl-panel">
+        <div class="bdl-panel-title"><span>Particularités biologiques / mécaniques</span></div>
+        <div class="bdl-status-grid">
+          <label class="bdl-status-chip"><input type="checkbox" name="system.profil.estAutomo" {{checked system.profil.estAutomo}} /> Automo (cap Capacités 6)</label>
+          <label class="bdl-status-chip"><input type="checkbox" name="system.profil.estDeplombe" {{checked system.profil.estDeplombe}} /> Déplombé</label>
+          <label class="bdl-status-chip"><input type="checkbox" name="system.profil.estCyborgPartiel" {{checked system.profil.estCyborgPartiel}} /> Cyborg partiel</label>
+          <label class="bdl-status-chip"><input type="checkbox" name="system.profil.estCyborgComplet" {{checked system.profil.estCyborgComplet}} /> Cyborg complet</label>
+          <label class="bdl-status-chip"><input type="checkbox" name="system.profil.estShahmarane" {{checked system.profil.estShahmarane}} /> Shâhmârâne (Médecine +4 DD)</label>
+        </div>
+      </div>
+
+      <div class="bdl-grid-2">
+        <div class="bdl-panel">
+          <div class="bdl-panel-title"><span>Apparence</span></div>
+          <textarea name="system.identite.apparence" rows="8" style="width:100%">{{system.identite.apparence}}</textarea>
+        </div>
+        <div class="bdl-panel">
+          <div class="bdl-panel-title"><span>Notes & Journal de bord</span></div>
+          <textarea name="system.identite.notes" rows="8" style="width:100%">{{system.identite.notes}}</textarea>
+        </div>
+      </div>
+    {{/if}}
+  </section>
+</div>

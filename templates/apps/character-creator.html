@@ -1,0 +1,220 @@
+<div class="bdl-root">
+  <!-- BARRE D'ÉTAPES -->
+  <nav class="bdl-stepper">
+    <button type="button" class="bdl-step-pill {{#if (eq step 1)}}active{{/if}}" data-action="goStep" data-step="1">1. Profil & Origine</button>
+    <button type="button" class="bdl-step-pill {{#if (eq step 2)}}active{{/if}}" data-action="goStep" data-step="2">2. Attributs ({{preview.attrRemaining}})</button>
+    <button type="button" class="bdl-step-pill {{#if (eq step 3)}}active{{/if}}" data-action="goStep" data-step="3">3. Traits ({{preview.traitRemaining}})</button>
+    <button type="button" class="bdl-step-pill {{#if (eq step 4)}}active{{/if}}" data-action="goStep" data-step="4">4. Capacités ({{preview.capRemaining}})</button>
+    <button type="button" class="bdl-step-pill {{#if (eq step 5)}}active{{/if}}" data-action="goStep" data-step="5">5. Équipement ({{formatSolars preview.solarsRestants}})</button>
+    <button type="button" class="bdl-step-pill {{#if (eq step 6)}}active{{/if}}" data-action="goStep" data-step="6">6. Validation</button>
+  </nav>
+
+  <div class="bdl-creator-layout">
+    <section class="bdl-scroll">
+      {{#if (eq step 1)}}
+        <div class="bdl-panel">
+          <div class="bdl-panel-title"><span>Étape 1 — Identité du Pirate</span></div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <img class="bdl-portrait" src="{{state.img}}" data-action="pickPortrait" title="Choisir un portrait" />
+            <div class="bdl-form-grid" style="flex:1">
+              <label>Nom</label><input type="text" data-bind="name" value="{{state.name}}" />
+              <label>Concept / Rôle</label><input type="text" data-bind="concept" value="{{state.concept}}" />
+              <label>Navire / Âge</label>
+              <div class="bdl-meta-row">
+                <input type="text" data-bind="navire" value="{{state.navire}}" placeholder="Navire" style="flex:1" />
+                <input type="text" data-bind="age" value="{{state.age}}" placeholder="Âge" style="width:70px" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bdl-grid-2">
+          <div class="bdl-panel">
+            <div class="bdl-panel-title"><span>Étape 2 — Origine (1 obligatoire)</span></div>
+            <div class="bdl-item-list">
+              {{#each originesList}}
+                <button type="button" class="bdl-item-row {{#if this.selected}}bdl-btn-active{{/if}}" style="cursor:pointer;text-align:left;width:100%" data-action="selectOrigine" data-idx="{{this.idx}}">
+                  <strong>{{this.name}}</strong>
+                  <span class="bdl-badge">Coût {{this.system.cout}}</span>
+                </button>
+              {{/each}}
+            </div>
+          </div>
+
+          <div class="bdl-panel">
+            <div class="bdl-panel-title"><span>Étape 3 — Antécédent criminel (0 ou 1)</span></div>
+            <div class="bdl-item-list">
+              {{#each antecedentsList}}
+                <button type="button" class="bdl-item-row {{#if this.selected}}bdl-btn-active{{/if}}" {{#if this.disabled}}disabled style="opacity:0.4;width:100%"{{else}}style="cursor:pointer;text-align:left;width:100%"{{/if}} data-action="selectAntecedent" data-idx="{{this.idx}}">
+                  <div>
+                    <strong>{{this.name}}</strong>
+                    <div class="bdl-item-meta">Prime {{formatSolars this.system.prime}}</div>
+                  </div>
+                  <span class="bdl-badge bdl-badge-amber">Coût {{this.system.cout}}</span>
+                </button>
+              {{/each}}
+            </div>
+            {{#if preview.antecedent.system.capaciteChoix.length}}
+              <div class="bdl-mt-sm">
+                <div class="bdl-hint">Capacité offerte au choix (rang 1) :</div>
+                <div class="bdl-meta-row bdl-mt-sm">
+                  {{#each preview.antecedent.system.capaciteChoix}}
+                    <button type="button" class="bdl-btn bdl-btn-sm {{#if (eq ../state.antecedentCapChoice this)}}bdl-btn-active{{/if}}" data-action="selectAntecedentCapChoice" data-cap="{{this}}">{{this}}</button>
+                  {{/each}}
+                </div>
+              </div>
+            {{/if}}
+          </div>
+        </div>
+      {{/if}}
+
+      {{#if (eq step 2)}}
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span>Étape 4 — Attributs ({{preview.attrRemaining}} / {{budgets.attributPoints}} points restants, max {{budgets.attributMax}})</span>
+          </div>
+          <div class="bdl-item-list">
+            {{#each preview.attrs}}
+              <div class="bdl-item-row">
+                <div>
+                  <strong>{{this.label}}</strong>
+                  <div class="bdl-item-meta">Base {{this.base}} · {{this.linked}}</div>
+                </div>
+                <div class="bdl-item-controls">
+                  {{#if this.editable}}
+                    <button type="button" class="bdl-btn bdl-btn-sm" data-action="attrDelta" data-attr="{{this.key}}" data-delta="-1">−</button>
+                    <strong style="min-width:28px;text-align:center;font-size:16px">{{this.total}}</strong>
+                    <button type="button" class="bdl-btn bdl-btn-sm" data-action="attrDelta" data-attr="{{this.key}}" data-delta="1">+</button>
+                  {{else}}
+                    <strong>{{this.total}}</strong>
+                  {{/if}}
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+      {{/if}}
+
+      {{#if (eq step 3)}}
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span>Étape 5 — Traits (Restant : {{preview.traitRemaining}} pts · Min {{budgets.minExtraTraits}} Traits · Jusqu'à 2 pts → +100 ¤/pt)</span>
+          </div>
+          <div class="bdl-meta-row" style="margin-bottom:10px">
+            <input type="text" id="bdl-custom-trait-name" placeholder="Ajouter un Trait (ex: Codeur, Poissard...)" style="flex:1" />
+            <input type="number" id="bdl-custom-trait-cout" value="2" style="width:65px" title="Coût (négatif pour un Trait négatif)" />
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="addCustomTrait">+ Ajouter</button>
+          </div>
+          {{#if state.customTraits.length}}
+            <div class="bdl-item-list" style="margin-bottom:10px">
+              {{#each state.customTraits}}
+                <div class="bdl-item-row">
+                  <strong>{{this.name}}</strong>
+                  <span class="bdl-badge">{{this.system.cout}} pts</span>
+                </div>
+              {{/each}}
+            </div>
+          {{/if}}
+          <div class="bdl-item-list">
+            {{#each traitsList}}
+              <button type="button" class="bdl-item-row {{#if this.selected}}bdl-btn-active{{/if}}" style="cursor:pointer;width:100%;text-align:left" data-action="toggleTrait" data-id="{{this.id}}">
+                <span>{{this.name}}</span>
+                <span class="bdl-badge">{{this.system.cout}} pts</span>
+              </button>
+            {{else}}
+              <p class="bdl-hint">Aucun compendium de Traits installé : ajoutez vos Traits manuellement ci-dessus ou installez un module de contenu.</p>
+            {{/each}}
+          </div>
+        </div>
+      {{/if}}
+
+      {{#if (eq step 4)}}
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span>Étape 6 — Capacités ({{preview.capRemaining}} / {{preview.capBudget}} pts · {{preview.activeCapCount}}/{{budgets.maxCapacitesCount}} emplacements · max 3 pts/cap.)</span>
+          </div>
+          {{#if preview.antecedent}}
+            <p class="bdl-auto-success-banner"><i class="fa-solid fa-star"></i> Antécédent actif : <strong>+1 automatique</strong> appliqué à toutes vos Capacités inscrites !</p>
+          {{/if}}
+          <div class="bdl-grid-2 bdl-mt-sm">
+            {{#each preview.capEntries}}
+              <div class="bdl-item-row" {{#if this.forbidden}}style="opacity:0.4"{{/if}}>
+                <div>
+                  <strong>{{this.nom}}</strong> {{#if this.passif}}<span class="bdl-badge">P</span>{{/if}}
+                  <div class="bdl-item-meta">{{this.attribut}}{{#if (gt this.freeRank 0)}} · Offert +1{{/if}}{{#if this.hasAntecedentBonus}} · Antécédent +1{{/if}}</div>
+                </div>
+                <div class="bdl-item-controls">
+                  {{#unless this.forbidden}}
+                    <button type="button" class="bdl-btn bdl-btn-sm" data-action="capDelta" data-cap="{{this.nom}}" data-delta="-1">−</button>
+                    <strong style="min-width:24px;text-align:center">{{this.finalVal}}</strong>
+                    <button type="button" class="bdl-btn bdl-btn-sm" data-action="capDelta" data-cap="{{this.nom}}" data-delta="1">+</button>
+                  {{/unless}}
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+      {{/if}}
+
+      {{#if (eq step 5)}}
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span>Étape 7 — Équipement de départ (Budget : {{formatSolars preview.startSolars}} · Reste : {{formatSolars preview.solarsRestants}})</span>
+          </div>
+          <p class="bdl-hint">Combinaison basique et Communicateur (0 case) inclus automatiquement.</p>
+          <div class="bdl-item-list bdl-mt-sm">
+            {{#each shopGear}}
+              <button type="button" class="bdl-item-row {{#if this.inCart}}bdl-btn-active{{/if}}" style="cursor:pointer;width:100%;text-align:left" data-action="toggleStartItem" data-id="{{this.id}}">
+                <span><span class="bdl-badge">{{this.type}}</span> {{this.name}}</span>
+                <strong>{{formatSolars this.system.prix}}</strong>
+              </button>
+            {{else}}
+              <p class="bdl-hint">Aucun équipement trouvé dans les compendiums ou le monde. Le pécule ({{formatSolars preview.startSolars}}) sera versé intégralement sur la fiche.</p>
+            {{/each}}
+          </div>
+        </div>
+      {{/if}}
+
+      {{#if (eq step 6)}}
+        <div class="bdl-panel">
+          <div class="bdl-panel-title"><span>Étape 8 & 9 — Récapitulatif & Création</span></div>
+          {{#if preview.errors.length}}
+            <div class="bdl-panel" style="border-color:var(--bdl-adversite)">
+              <strong class="bdl-alert-danger">Points à vérifier :</strong>
+              <ul>{{#each preview.errors}}<li>{{this}}</li>{{/each}}</ul>
+            </div>
+          {{else}}
+            <div class="bdl-auto-success-banner"><i class="fa-solid fa-check"></i> Personnage prêt à embarquer sous le Jolly Roger !</div>
+          {{/if}}
+          <p class="bdl-mt-sm"><strong>{{state.name}}</strong> — {{preview.origine.name}}{{#if preview.antecedent}} · {{preview.antecedent.name}}{{/if}} · Prime {{formatSolars preview.prime}} · Pécule {{formatSolars preview.solarsRestants}}</p>
+        </div>
+      {{/if}}
+    </section>
+
+    <!-- SIDEBAR APERÇU EN DIRECT -->
+    <aside class="bdl-creator-sidebar">
+      <div class="bdl-panel-title"><span>Aperçu ATHOS</span></div>
+      <div class="bdl-item-list">
+        <div class="bdl-item-row"><span>PV max (cap 20)</span><strong>{{preview.sec.pvMax}}</strong></div>
+        <div class="bdl-item-row"><span>RDC max (cap 8)</span><strong>{{preview.sec.rdcMax}}</strong></div>
+        <div class="bdl-item-row"><span>Rés. Physique</span><strong>{{preview.sec.resPhys}} (+{{preview.sec.esquive}})</strong></div>
+        <div class="bdl-item-row"><span>Rés. Mentale</span><strong>{{preview.sec.resMent}}</strong></div>
+        <div class="bdl-item-row"><span>Aplomb</span><strong>{{preview.sec.aplomb}}</strong></div>
+        <div class="bdl-item-row"><span>Seuil Blessure</span><strong>{{preview.sec.sb}}</strong></div>
+        <div class="bdl-item-row"><span>Carrure</span><strong>{{preview.sec.carrure}}</strong></div>
+        <div class="bdl-item-row"><span>Rapidité</span><strong>{{preview.sec.rapidite}} m</strong></div>
+        <div class="bdl-item-row"><span>Prime</span><strong style="color:var(--bdl-amber)">{{formatSolars preview.prime}}</strong></div>
+        <div class="bdl-item-row"><span>Pécule</span><strong style="color:var(--bdl-cyan)">{{formatSolars preview.solarsRestants}}</strong></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="bdl-footer-bar">
+    <button type="button" class="bdl-btn" data-action="prevStep" {{#if (eq step 1)}}disabled{{/if}}><i class="fa-solid fa-arrow-left"></i> Précédent</button>
+    {{#if (eq step 6)}}
+      <button type="button" class="bdl-btn bdl-btn-amber" data-action="finalize"><i class="fa-solid fa-check"></i> Créer le Personnage</button>
+    {{else}}
+      <button type="button" class="bdl-btn" data-action="nextStep">Suivant <i class="fa-solid fa-arrow-right"></i></button>
+    {{/if}}
+  </footer>
+</div>

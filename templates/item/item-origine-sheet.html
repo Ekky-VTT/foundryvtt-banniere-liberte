@@ -1,0 +1,32 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge">Origine</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Coût (points de Traits)</label><input type="number" name="system.cout" value="{{system.cout}}" min="0" />
+        <label>Modif. budget Capacités</label><input type="number" name="system.modifiers.budgetCapacites" value="{{system.modifiers.budgetCapacites}}" />
+        <label>Prime automatique (¤)</label><input type="number" name="system.modifiers.prime" value="{{system.modifiers.prime}}" min="0" step="500" />
+        <label>Origine Automo</label><input type="checkbox" name="system.estAutomo" {{checked system.estAutomo}} />
+        <label>Origine Shâhmârâne</label><input type="checkbox" name="system.estShahmarane" {{checked system.estShahmarane}} />
+      </div>
+    </div>
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Modificateurs d'Attributs</span></div>
+      <div class="bdl-grid-4">
+        {{#each attributs}}
+          <div class="bdl-field"><label>{{this.short}}</label><input type="number" name="system.modifiers.attributs.{{this.key}}" value="{{lookup ../system.modifiers.attributs this.key}}" /></div>
+        {{/each}}
+      </div>
+    </div>
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Notes personnelles</span></div>
+      <textarea name="system.description" rows="5" style="width:100%">{{system.description}}</textarea>
+    </div>
+  </section>
+</div>

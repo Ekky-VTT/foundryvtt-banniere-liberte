@@ -1,0 +1,61 @@
+{
+  "id": "la-banniere-de-la-liberte",
+  "title": "La Bannière de la Liberté",
+  "description": "Système non-officiel pour le jeu de rôle La Bannière de la Liberté sur Foundry VTT (Moteur 3d). La Bannière de la Liberté est un jeu de rôle créé par Julien Pirou (Empyreal Media Productions : https://empyreal.pirou.games/BanLib).",
+  "version": "0.1.0",
+  "socket": true,
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "documentTypes": {
+    "Actor": {
+      "personnage": {},
+      "pnj": {},
+      "vaisseau": {}
+    },
+    "Item": {
+      "origine": {},
+      "antecedent": {},
+      "trait": {},
+      "capacite": {},
+      "arme": {},
+      "armure": {},
+      "accessoire": {},
+      "activable": {},
+      "consommable": {},
+      "materiel": {},
+      "munition": {},
+      "cargaison": {},
+      "moteur": {},
+      "moduleArmement": {},
+      "moduleUtilitaire": {},
+      "logicielOrdinav": {}
+    }
+  },
+  "authors": [
+    {
+      "name": "Ekky",
+      "url": "https://github.com/Ekky-VTT"
+    }
+  ],
+  "esmodules": [
+    "module/la-banniere.mjs"
+  ],
+  "styles": [
+    "css/la-banniere.css"
+  ],
+  "languages": [
+    {
+      "lang": "fr",
+      "name": "Français",
+      "path": "lang/fr.json"
+    }
+  ],
+  "packs": [],
+  "primaryTokenAttribute": "secondaires.pv",
+  "secondaryTokenAttribute": "secondaires.rdc",
+  "url": "https://github.com/Ekky-VTT/foundryvtt-la-banniere-de-la-liberte",
+  "manifest": "https://github.com/Ekky-VTT/foundryvtt-la-banniere-de-la-liberte/releases/latest/download/system.json",
+  "download": "https://github.com/Ekky-VTT/foundryvtt-la-banniere-de-la-liberte/releases/download/v0.1.0/system.zip"
+}

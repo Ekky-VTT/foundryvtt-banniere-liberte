@@ -1,0 +1,61 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:1fr auto">
+    <div class="bdl-meta-row">
+      <label class="bdl-meta-field">Acheteur :
+        <select id="bdl-shop-actor">
+          {{#each ownedActors}}<option value="{{this.id}}" {{#if (eq ../actor.id this.id)}}selected{{/if}}>{{this.name}} ({{formatSolars this.system.solars}})</option>{{/each}}
+        </select>
+      </label>
+      <input type="text" id="bdl-shop-search" value="{{searchQuery}}" placeholder="Filtrer par nom..." style="width:200px" />
+      {{#if variantes}}
+        <label class="bdl-meta-field">Variante :
+          <select id="bdl-shop-variante">
+            {{#each variantes}}<option value="{{@key}}" {{#if (eq ../selectedVariante @key)}}selected{{/if}}>{{this.label}}</option>{{/each}}
+          </select>
+        </label>
+      {{/if}}
+    </div>
+    <div>
+      {{#if actor}}<span class="bdl-badge bdl-badge-amber">Pécule : {{formatSolars actor.system.solars}}</span>{{/if}}
+      {{#if (ne modPct 0)}}<span class="bdl-badge">Modif. prix : {{modPct}}%</span>{{/if}}
+    </div>
+  </header>
+
+  <nav class="bdl-tabs">
+    {{#each tabs}}
+      <button type="button" class="bdl-tab {{#if (eq ../activeTab this.key)}}active{{/if}}" data-action="switchTab" data-tab="{{this.key}}">{{this.label}}</button>
+    {{/each}}
+  </nav>
+
+  <section class="bdl-scroll">
+    {{#if isSell}}
+      <div class="bdl-item-list">
+        {{#each sellable}}
+          <div class="bdl-item-row">
+            <div><span class="bdl-badge">{{this.type}}</span> <strong>{{this.name}}</strong></div>
+            <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-amber" data-action="sellItem" data-id="{{this.id}}">Revendre (+{{formatSolars this.resale}})</button>
+          </div>
+        {{else}}
+          <p class="bdl-hint">Aucun objet revendable dans l'inventaire.</p>
+        {{/each}}
+      </div>
+    {{else}}
+      <div class="bdl-item-list">
+        {{#each entries}}
+          <div class="bdl-item-row">
+            <div>
+              <span class="bdl-badge">{{this.type}}</span>
+              <strong>{{this.name}}</strong>
+            </div>
+            <div class="bdl-item-controls">
+              <strong style="color:var(--bdl-amber)">{{formatSolars this.prix}}</strong>
+              <button type="button" class="bdl-btn bdl-btn-sm" data-action="buyEntry" data-source="{{this.source}}" data-pack="{{this.pack}}" data-id="{{this.id}}" data-doc-type="{{this.docType}}" data-price="{{this.prix}}"><i class="fa-solid fa-cart-shopping"></i> Acheter</button>
+            </div>
+          </div>
+        {{else}}
+          <p class="bdl-hint">Aucun article disponible dans cette catégorie. Créez des objets dans votre monde Foundry ou installez un module de contenu externe.</p>
+        {{/each}}
+      </div>
+    {{/if}}
+  </section>
+</div>

@@ -1,0 +1,345 @@
+<div class="bdl-root">
+  <!-- EN-TÊTE HUD VAISSEAU ATHOS -->
+  <header class="bdl-header">
+    <img class="bdl-portrait" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" />
+
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{actor.name}}" placeholder="Nom du vaisseau" />
+      <div class="bdl-meta-row">
+        <select name="system.categorie">
+          {{#each categories}}<option value="{{@key}}" {{#if (eq ../system.categorie @key)}}selected{{/if}}>{{this}}</option>{{/each}}
+        </select>
+        {{#if isNavire}}
+          <select name="system.taille">
+            {{#each tailles}}<option value="{{@key}}" {{#if (eq ../system.taille @key)}}selected{{/if}}>{{this.label}}</option>{{/each}}
+          </select>
+        {{/if}}
+        <input type="text" name="system.modele" value="{{system.modele}}" placeholder="Modèle / Classe" style="width:140px" />
+        <input type="text" name="system.constructeur" value="{{system.constructeur}}" placeholder="Constructeur" style="width:130px" />
+      </div>
+      <div class="bdl-meta-row">
+        {{#if system.combat.horsCombat}}<span class="bdl-badge bdl-badge-adv">HORS DE COMBAT</span>{{/if}}
+        {{#if system.combat.enPerdition}}<span class="bdl-badge bdl-badge-adv">☠ EN PERDITION</span>{{/if}}
+        {{#if derived.ordHS}}<span class="bdl-badge bdl-badge-adv">Ordinav HS ({{system.stats.ordinav.horsServiceTours}} tours)</span>{{/if}}
+        {{#if (gt system.combat.brechesCoque 0)}}<span class="bdl-badge bdl-badge-adv">Brèche coque ({{system.combat.brechesCoque}}/2)</span>{{/if}}
+        {{#if derived.incompatibiliteMoteurs}}<span class="bdl-badge bdl-badge-adv">⚠ Conflit He3 / Antimatière</span>{{/if}}
+        {{#if (ne derived.modeSecours 'normal')}}<span class="bdl-badge bdl-badge-amber">Mode secours : {{derived.modeSecours}}</span>{{/if}}
+      </div>
+    </div>
+
+    <div class="bdl-header-right">
+      <div class="bdl-item-controls">
+        <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="rollAvarie"><i class="fa-solid fa-triangle-exclamation"></i> Avarie (1d10)</button>
+        {{#if derived.hasGist}}<button type="button" class="bdl-btn bdl-btn-sm bdl-btn-amber" data-action="rollInterscission"><i class="fa-solid fa-atom"></i> Interscission</button>{{/if}}
+        <button type="button" class="bdl-btn bdl-btn-sm" data-action="resetTour" title="Réinitialiser les effets temporaires de fin de tour"><i class="fa-solid fa-rotate"></i> Fin de tour</button>
+      </div>
+      <div class="bdl-economy-row">
+        <span class="bdl-pill-stat">PS <input type="number" name="system.secondaires.pv.value" value="{{system.secondaires.pv.value}}" min="0" style="width:48px" /> / <input type="number" name="system.secondaires.pv.max" value="{{system.secondaires.pv.max}}" min="1" style="width:48px" /></span>
+        <span class="bdl-pill-stat">RDC <input type="number" name="system.secondaires.rdc.value" value="{{system.secondaires.rdc.value}}" min="0" style="width:42px" /> / <input type="number" name="system.secondaires.rdc.max" value="{{system.secondaires.rdc.max}}" min="0" style="width:42px" /></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANDEAU DES 7 CARACTÉRISTIQUES VAISSEAU -->
+  <div style="padding:8px 14px;background:#0c1422;border-bottom:1px solid var(--bdl-border)">
+    <div class="bdl-grid-7">
+      <div class="bdl-sec-card"><span class="bdl-sec-label">Maniabilité</span><span class="bdl-sec-val">{{system.stats.maniabilite.total}}</span><span class="bdl-sec-sub">DD Pilotage</span></div>
+      <div class="bdl-sec-card"><span class="bdl-sec-label">Résistance</span><span class="bdl-sec-val">{{system.stats.resistance.total}}</span>{{#if (gt derived.bonusPilote 0)}}<span class="bdl-sec-sub">+{{derived.bonusPilote}} Pilote</span>{{/if}}</div>
+      <div class="bdl-sec-card"><span class="bdl-sec-label">Bouclier</span><span class="bdl-sec-val">+{{system.stats.bouclier.total}}</span><span class="bdl-sec-sub">Bulle rosad.</span></div>
+      <div class="bdl-sec-card"><span class="bdl-sec-label">Seuil Avarie</span><span class="bdl-sec-val">{{system.stats.seuilAvarie.total}}</span></div>
+      <div class="bdl-sec-card"><span class="bdl-sec-label">Ordinav</span><span class="bdl-sec-val">{{system.stats.ordinav.total}}</span><span class="bdl-sec-sub">1d6 + {{system.stats.ordinav.total}}</span></div>
+      <div class="bdl-sec-card"><span class="bdl-sec-label">Brouillage</span><span class="bdl-sec-val">{{system.stats.brouillage.total}}</span></div>
+      <div class="bdl-sec-card"><span class="bdl-sec-label">Rapidité</span><span class="bdl-sec-val">{{system.stats.rapidite.total}}</span></div>
+    </div>
+  </div>
+
+  <!-- ONGLETS -->
+  <nav class="bdl-tabs">
+    <button type="button" class="bdl-tab {{#if (eq activeTab 'passerelle')}}active{{/if}}" data-action="switchTab" data-tab="passerelle"><i class="fa-solid fa-satellite-dish"></i> Passerelle & Combat</button>
+    <button type="button" class="bdl-tab {{#if (eq activeTab 'systemes')}}active{{/if}}" data-action="switchTab" data-tab="systemes"><i class="fa-solid fa-microchip"></i> Modules ({{derived.modulesUsed}}/{{system.moduleSlots}}) & Moteurs ({{derived.enginesUsed}}/{{system.engineSlots}})</button>
+    <button type="button" class="bdl-tab {{#if (eq activeTab 'equipage')}}active{{/if}}" data-action="switchTab" data-tab="equipage"><i class="fa-solid fa-users"></i> Équipage, Cale & Châssis</button>
+  </nav>
+
+  <section class="bdl-scroll">
+    {{#if (eq activeTab 'passerelle')}}
+      <!-- TOGGLES DE TOUR & ARMEMENT RAPIDE -->
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span><i class="fa-solid fa-toggle-on"></i> État tactique du tour</span>
+          <div class="bdl-meta-row">
+            <label class="bdl-hint">Brèches : <input type="number" name="system.combat.brechesCoque" value="{{system.combat.brechesCoque}}" min="0" max="2" style="width:45px" /></label>
+            <label class="bdl-hint">Ordinav HS (tours) : <input type="number" name="system.stats.ordinav.horsServiceTours" value="{{system.stats.ordinav.horsServiceTours}}" min="0" style="width:45px" /></label>
+          </div>
+        </div>
+        <div class="bdl-status-grid">
+          <label class="bdl-status-chip {{#if system.combat.positionDefensive}}active{{/if}}"><input type="checkbox" name="system.combat.positionDefensive" {{checked system.combat.positionDefensive}} /> Défensive (+4 Rés.)</label>
+          <label class="bdl-status-chip {{#if system.combat.boucliersOptimises}}active{{/if}}"><input type="checkbox" name="system.combat.boucliersOptimises" {{checked system.combat.boucliersOptimises}} /> Boucliers +4</label>
+          <label class="bdl-status-chip {{#if system.combat.moteursPousses}}active{{/if}}"><input type="checkbox" name="system.combat.moteursPousses" {{checked system.combat.moteursPousses}} /> Moteurs +4</label>
+          <label class="bdl-status-chip {{#if system.combat.amplificateurActif}}active{{/if}}"><input type="checkbox" name="system.combat.amplificateurActif" {{checked system.combat.amplificateurActif}} /> Amplificateur (×2 Boucl.)</label>
+          <label class="bdl-status-chip {{#if system.combat.camoufleurActif}}active{{/if}}"><input type="checkbox" name="system.combat.camoufleurActif" {{checked system.combat.camoufleurActif}} /> Camoufleur (×2 Brouil.)</label>
+          <label class="bdl-status-chip {{#if system.combat.boucliersPirates}}active{{/if}}"><input type="checkbox" name="system.combat.boucliersPirates" {{checked system.combat.boucliersPirates}} /> Boucliers piratés (0)</label>
+          <span class="bdl-pill-stat">▲ Attaque : <input type="number" name="system.combat.positionOffensiveCharges" value="{{system.combat.positionOffensiveCharges}}" min="0" max="2" style="width:40px" /></span>
+          <span class="bdl-pill-stat">▼ Esquive : <input type="number" name="system.combat.esquiveCharges" value="{{system.combat.esquiveCharges}}" min="0" max="2" style="width:40px" /></span>
+        </div>
+      </div>
+
+      <!-- ARMEMENT RAPIDE -->
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span><i class="fa-solid fa-crosshairs"></i> Modules d'Armement opérationnels</span>
+          {{#each linkedGroups}}
+            <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-amber" data-action="rollArmesLiees" data-id1="{{this.id1}}" data-id2="{{this.id2}}"><i class="fa-solid fa-link"></i> Tirs liés [{{this.groupe}}] : {{this.label}}</button>
+          {{/each}}
+        </div>
+        <div class="bdl-item-list">
+          {{#each modulesArmement}}
+            {{#if this.system.installe}}
+              <div class="bdl-item-row {{#if (eq this.system.etat 'endommage')}}is-damaged{{/if}} {{#if (eq this.system.etat 'detruit')}}is-destroyed{{/if}}">
+                <div class="bdl-item-left">
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="rollArmement" data-item-id="{{this.id}}"><i class="fa-solid fa-burst"></i> Feu</button>
+                  <span class="bdl-badge">{{this.typeShort}}</span>
+                  <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                  <span class="bdl-item-meta">CD {{this.system.cd}}{{#if (gt this.system.munitionsMax 0)}} · Mun. {{this.system.munitions}}/{{this.system.munitionsMax}}{{/if}}{{#if this.system.groupeLie}} · Lien [{{this.system.groupeLie}}]{{/if}}</span>
+                </div>
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-warn" data-action="cycleEtatItem" data-item-id="{{this.id}}">{{this.system.etat}}</button>
+              </div>
+            {{/if}}
+          {{else}}
+            <p class="bdl-hint">Aucun module d'armement installé (ajoutez-en dans l'onglet Modules & Moteurs).</p>
+          {{/each}}
+        </div>
+      </div>
+
+      {{#if isNavire}}
+        <!-- PHASE 1 : NAVIRES — COMMANDEMENT & 13 ACTIONS DE BORD -->
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span><i class="fa-solid fa-compass"></i> Phase 1 : Navire — Actions de Bord ({{system.combat.actionsBordRestantes}} / {{system.combat.actionsBordMax}})</span>
+            <div class="bdl-item-controls">
+              <select name="system.combat.deplacementPrevu" title="Déplacement annoncé (appliqué en fin de tour)">
+                <option value="" {{#if (eq system.combat.deplacementPrevu '')}}selected{{/if}}>— Déplacement fin de tour —</option>
+                <option value="avancer" {{#if (eq system.combat.deplacementPrevu 'avancer')}}selected{{/if}}>Avancer (+1 Degré)</option>
+                <option value="fuir" {{#if (eq system.combat.deplacementPrevu 'fuir')}}selected{{/if}}>Fuir (+2 Degrés, Actions ÷2)</option>
+                <option value="poursuivre" {{#if (eq system.combat.deplacementPrevu 'poursuivre')}}selected{{/if}}>Poursuivre (+2 Degrés, Actions ÷2)</option>
+                <option value="distance" {{#if (eq system.combat.deplacementPrevu 'distance')}}selected{{/if}}>Rester à distance</option>
+              </select>
+              <button type="button" class="bdl-btn bdl-btn-amber" data-action="rollCommandement"><i class="fa-solid fa-crown"></i> Jet de Commandement</button>
+            </div>
+          </div>
+          <div class="bdl-action-grid">
+            {{#each actionsDeBord}}
+              <button type="button" class="bdl-ship-action-btn" data-action="executeActionBord" data-action-key="{{this.key}}">
+                <strong>{{this.label}}</strong>
+                <small>{{#if this.capacite}}{{this.capacite}} · {{/if}}DD : {{this.ddHint}}</small>
+                <small>{{this.effet}}</small>
+              </button>
+            {{/each}}
+          </div>
+        </div>
+      {{else}}
+        <!-- PHASE 2 : ASTRONEFS & VÉHICULES — 7 MANŒUVRES -->
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span><i class="fa-solid fa-jet-fighter-up"></i> Phase 2 : Astronef / Véhicule — Manœuvres (Active : {{system.combat.manoeuvreActive}})</span>
+            <label class="bdl-hint">Tours hors portée vaisseau-mère : <input type="number" name="system.combat.toursHorsPortee" value="{{system.combat.toursHorsPortee}}" min="0" style="width:48px" /></label>
+          </div>
+          <div class="bdl-action-grid">
+            {{#each manoeuvresAstronef}}
+              <button type="button" class="bdl-ship-action-btn" data-action="executeManoeuvre" data-manoeuvre-key="{{this.key}}">
+                <strong>{{this.label}}</strong>
+                <small>{{this.effet}}</small>
+              </button>
+            {{/each}}
+          </div>
+        </div>
+      {{/if}}
+    {{/if}}
+
+    {{#if (eq activeTab 'systemes')}}
+      <div class="bdl-grid-2">
+        <!-- MODULES -->
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span>Modules ({{derived.modulesUsed}} / {{system.moduleSlots}})</span>
+            <div class="bdl-item-controls">
+              <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="moduleArmement">+ Arme</button>
+              <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="moduleUtilitaire">+ Utilitaire</button>
+            </div>
+          </div>
+          <div class="bdl-item-list">
+            {{#each modulesArmement}}
+              <div class="bdl-item-row {{#if (eq this.system.etat 'endommage')}}is-damaged{{/if}} {{#if (eq this.system.etat 'detruit')}}is-destroyed{{/if}}">
+                <div class="bdl-item-left">
+                  <span class="bdl-badge bdl-badge-adv">{{this.typeShort}}</span>
+                  <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                  <span class="bdl-item-meta">CD {{this.system.cd}}</span>
+                </div>
+                <div class="bdl-item-controls">
+                  <button type="button" class="bdl-btn bdl-btn-sm" data-action="toggleInstalle" data-item-id="{{this.id}}">{{#if this.system.installe}}Monté{{else}}Cale{{/if}}</button>
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-warn" data-action="cycleEtatItem" data-item-id="{{this.id}}">{{this.system.etat}}</button>
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            {{/each}}
+            {{#each modulesUtilitaires}}
+              <div class="bdl-item-row {{#if (eq this.system.etat 'endommage')}}is-damaged{{/if}} {{#if (eq this.system.etat 'detruit')}}is-destroyed{{/if}}">
+                <div class="bdl-item-left">
+                  <span class="bdl-badge">Util.</span>
+                  <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                </div>
+                <div class="bdl-item-controls">
+                  <button type="button" class="bdl-btn bdl-btn-sm" data-action="toggleInstalle" data-item-id="{{this.id}}">{{#if this.system.installe}}Monté{{else}}Cale{{/if}}</button>
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-warn" data-action="cycleEtatItem" data-item-id="{{this.id}}">{{this.system.etat}}</button>
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+
+        <!-- MOTEURS & GIST -->
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span>Moteurs & GIST ({{derived.enginesUsed}} / {{system.engineSlots}})</span>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="moteur">+ Moteur</button>
+          </div>
+          <div class="bdl-item-list">
+            {{#each moteurs}}
+              <div class="bdl-item-row {{#if (eq this.system.etat 'endommage')}}is-damaged{{/if}} {{#if (eq this.system.etat 'hs')}}is-destroyed{{/if}}">
+                <div class="bdl-item-left">
+                  <span class="bdl-badge {{#if (eq this.system.sousType 'gist')}}bdl-badge-amber{{/if}}">{{this.system.sousType}}</span>
+                  <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                  <span class="bdl-item-meta">Rap {{this.system.rapidite}} · Boucl +{{this.system.bouclier}}</span>
+                </div>
+                <div class="bdl-item-controls">
+                  {{#if (eq this.system.sousType 'gist')}}
+                    <button type="button" class="bdl-btn bdl-btn-sm {{#if this.system.gistPret}}bdl-btn-success{{else}}bdl-btn-warn{{/if}}" data-action="toggleGistPret" data-item-id="{{this.id}}">{{#if this.system.gistPret}}Prêt{{else}}En charge{{/if}}</button>
+                  {{/if}}
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-warn" data-action="cycleEtatItem" data-item-id="{{this.id}}">{{this.system.etat}}</button>
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDINAV & LOGICIELS -->
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span><i class="fa-solid fa-microchip"></i> Ordinav (Total : {{system.stats.ordinav.total}} · Brouillage : {{system.stats.brouillage.total}})</span>
+          <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="logicielOrdinav">+ SE / Logiciel</button>
+        </div>
+        <div class="bdl-meta-row">
+          <label class="bdl-meta-field">Base Ordinav <input type="number" name="system.stats.ordinav.base" value="{{system.stats.ordinav.base}}" min="0" max="12" style="width:55px" /></label>
+          <label class="bdl-status-chip"><input type="checkbox" name="system.stats.ordinav.surcadence" {{checked system.stats.ordinav.surcadence}} /> Surcadencé (+1 base)</label>
+          <label class="bdl-meta-field">Optimisation (0–{{derived.optMax}}) <input type="number" name="system.stats.ordinav.optimisation" value="{{system.stats.ordinav.optimisation}}" min="0" max="{{derived.optMax}}" style="width:55px" /></label>
+          <label class="bdl-meta-field">Zone Voiles solaires
+            <select name="system.stats.rapidite.zoneSolaire">
+              <option value="interne" {{#if (eq system.stats.rapidite.zoneSolaire 'interne')}}selected{{/if}}>Interne (Rap 3)</option>
+              <option value="externe" {{#if (eq system.stats.rapidite.zoneSolaire 'externe')}}selected{{/if}}>Externe (Rap 2)</option>
+              <option value="auDela" {{#if (eq system.stats.rapidite.zoneSolaire 'auDela')}}selected{{/if}}>Au-delà Jupiter (Rap 1)</option>
+            </select>
+          </label>
+        </div>
+        <div class="bdl-item-list bdl-mt-sm">
+          {{#each logiciels}}
+            <div class="bdl-item-row">
+              <div class="bdl-item-left">
+                <span class="bdl-badge {{#if (eq this.system.sousType 'se')}}bdl-badge-amber{{/if}}">{{this.system.sousType}}</span>
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                <span class="bdl-item-meta">Ord {{this.system.modOrdinav}} · Brouil {{this.system.modBrouillage}}</span>
+              </div>
+              <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    {{/if}}
+
+    {{#if (eq activeTab 'equipage')}}
+      <div class="bdl-grid-2">
+        <!-- ÉQUIPAGE PJ / PNJ -->
+        <div class="bdl-panel">
+          <div class="bdl-panel-title">
+            <span><i class="fa-solid fa-user-astronaut"></i> Équipage & Postes de Passerelle</span>
+            <select name="system.equipage.type">
+              <option value="pj" {{#if (eq system.equipage.type 'pj')}}selected{{/if}}>Équipage PJ</option>
+              <option value="pnj" {{#if (eq system.equipage.type 'pnj')}}selected{{/if}}>Équipage PNJ</option>
+            </select>
+          </div>
+          {{#if (eq system.equipage.type 'pj')}}
+            <div class="bdl-form-grid">
+              <label>Capitaine</label>
+              <select name="system.equipage.postes.capitaine"><option value="">— Aucun —</option>{{#each pjActors}}<option value="{{this.id}}" {{#if (eq ../system.equipage.postes.capitaine this.id)}}selected{{/if}}>{{this.name}}</option>{{/each}}</select>
+              <label>Timonerie / Pilote</label>
+              <select name="system.equipage.postes.timonerie"><option value="">— Aucun —</option>{{#each pjActors}}<option value="{{this.id}}" {{#if (eq ../system.equipage.postes.timonerie this.id)}}selected{{/if}}>{{this.name}}</option>{{/each}}</select>
+              <label>Poste d'Artillerie</label>
+              <select name="system.equipage.postes.artillerie"><option value="">— Aucun —</option>{{#each pjActors}}<option value="{{this.id}}" {{#if (eq ../system.equipage.postes.artillerie this.id)}}selected{{/if}}>{{this.name}}</option>{{/each}}</select>
+              <label>Communications</label>
+              <select name="system.equipage.postes.communications"><option value="">— Aucun —</option>{{#each pjActors}}<option value="{{this.id}}" {{#if (eq ../system.equipage.postes.communications this.id)}}selected{{/if}}>{{this.name}}</option>{{/each}}</select>
+              <label>PC Machine</label>
+              <select name="system.equipage.postes.machine"><option value="">— Aucun —</option>{{#each pjActors}}<option value="{{this.id}}" {{#if (eq ../system.equipage.postes.machine this.id)}}selected{{/if}}>{{this.name}}</option>{{/each}}</select>
+            </div>
+          {{else}}
+            <div class="bdl-form-grid">
+              <label>Faction PNJ</label>
+              <select name="system.equipage.factionPNJ">
+                {{#each equipagesPNJ}}<option value="{{@key}}" {{#if (eq ../system.equipage.factionPNJ @key)}}selected{{/if}}>{{this.label}}</option>{{/each}}
+              </select>
+              <label>Expérience</label>
+              <select name="system.equipage.experiencePNJ">
+                {{#each equipagesExp}}<option value="{{@key}}" {{#if (eq ../system.equipage.experiencePNJ @key)}}selected{{/if}}>{{this.label}}</option>{{/each}}
+              </select>
+            </div>
+          {{/if}}
+        </div>
+
+        <!-- SPECS CHÂSSIS -->
+        <div class="bdl-panel">
+          <div class="bdl-panel-title"><span>Caractéristiques de base du Châssis</span></div>
+          <div class="bdl-form-grid">
+            <label>Maniabilité base</label><input type="number" name="system.stats.maniabilite.base" value="{{system.stats.maniabilite.base}}" min="1" />
+            <label>Résistance base</label><input type="number" name="system.stats.resistance.base" value="{{system.stats.resistance.base}}" min="0" />
+            <label>Seuil d'Avarie base</label><input type="number" name="system.stats.seuilAvarie.base" value="{{system.stats.seuilAvarie.base}}" min="1" />
+            <label>Emplacements Modules / Moteurs</label>
+            <div class="bdl-meta-row">
+              <input type="number" name="system.moduleSlots" value="{{system.moduleSlots}}" min="0" max="16" style="width:58px" /> /
+              <input type="number" name="system.engineSlots" value="{{system.engineSlots}}" min="0" max="16" style="width:58px" />
+            </div>
+            <label>Cale max / Hangars aménagés</label>
+            <div class="bdl-meta-row">
+              <input type="number" name="system.caleMax" value="{{system.caleMax}}" min="0" style="width:85px" />
+              <input type="number" name="system.hangarsAmenages" value="{{system.hangarsAmenages}}" min="0" style="width:55px" title="1 000 espace / hangar" />
+            </div>
+            <label>Coût (¤) / Train d'att.</label>
+            <div class="bdl-meta-row">
+              <input type="number" name="system.cout" value="{{system.cout}}" min="0" style="width:105px" />
+              <label><input type="checkbox" name="system.trainAtterrissage" {{checked system.trainAtterrissage}} /> Train</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALE & CARGAISON -->
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span><i class="fa-solid fa-boxes-stacked"></i> Cale & Carburants ({{derived.caleUsed}} / {{system.caleMax}}){{#if derived.caleSurcharge}} <strong class="bdl-alert-danger">(SURCHARGE !)</strong>{{/if}}</span>
+          <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="cargaison">+ Cargaison / Carburant</button>
+        </div>
+        <div class="bdl-item-list">
+          {{#each cargaisons}}
+            <div class="bdl-item-row">
+              <div class="bdl-item-left">
+                <span class="bdl-badge bdl-badge-amber">{{this.system.sousType}}</span>
+                <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
+                <span class="bdl-item-meta">Qté {{this.system.quantite}} × {{this.system.espaceUnitaire}} u · {{formatSolars this.system.prixUnitaire}}/u</span>
+              </div>
+              <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    {{/if}}
+  </section>
+</div>

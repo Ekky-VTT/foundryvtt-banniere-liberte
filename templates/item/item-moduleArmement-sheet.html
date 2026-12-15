@@ -1,0 +1,50 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge bdl-badge-adv">Module d'armement spatial</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Type d'armement</label>
+        <select name="system.typeArme">
+          {{#each moduleArmementTypes}}<option value="{{@key}}" {{#if (eq ../system.typeArme @key)}}selected{{/if}}>{{this.label}}</option>{{/each}}
+        </select>
+        <label>Code de dégâts (CD)</label><input type="text" name="system.cd" value="{{system.cd}}" placeholder="1d8+4" />
+        <label>Munitions (Balistique)</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.munitions" value="{{system.munitions}}" min="0" style="width:60px" /> /
+          <input type="number" name="system.munitionsMax" value="{{system.munitionsMax}}" min="0" style="width:60px" />
+        </div>
+        <label>Groupe Armes liées (AI)</label><input type="text" name="system.groupeLie" value="{{system.groupeLie}}" placeholder="ex: A (optionnel)" />
+        <label>État & Installation</label>
+        <div class="bdl-meta-row">
+          <select name="system.etat">
+            <option value="ok" {{#if (eq system.etat 'ok')}}selected{{/if}}>Opérationnel</option>
+            <option value="endommage" {{#if (eq system.etat 'endommage')}}selected{{/if}}>Endommagé (▼)</option>
+            <option value="detruit" {{#if (eq system.etat 'detruit')}}selected{{/if}}>Détruit</option>
+          </select>
+          <label><input type="checkbox" name="system.installe" {{checked system.installe}} /> Installé</label>
+        </div>
+        <label>Complexité / Prix (¤)</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.complexite" value="{{system.complexite}}" min="0" style="width:65px" />
+          <input type="number" name="system.prix" value="{{system.prix}}" min="0" style="width:100px" /> ¤
+        </div>
+      </div>
+    </div>
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Modificateurs par Degré de Distance</span></div>
+      <div class="bdl-grid-4">
+        <div class="bdl-field"><label>Contact</label><select name="system.portees.contact"><option value="fortune" {{#if (eq system.portees.contact 'fortune')}}selected{{/if}}>▲ Fortune</option><option value="normal" {{#if (eq system.portees.contact 'normal')}}selected{{/if}}>Normal</option><option value="adversite" {{#if (eq system.portees.contact 'adversite')}}selected{{/if}}>▼ Adversité</option><option value="interdit" {{#if (eq system.portees.contact 'interdit')}}selected{{/if}}>Interdit</option></select></div>
+        <div class="bdl-field"><label>Courte</label><select name="system.portees.courte"><option value="fortune" {{#if (eq system.portees.courte 'fortune')}}selected{{/if}}>▲ Fortune</option><option value="normal" {{#if (eq system.portees.courte 'normal')}}selected{{/if}}>Normal</option><option value="adversite" {{#if (eq system.portees.courte 'adversite')}}selected{{/if}}>▼ Adversité</option><option value="interdit" {{#if (eq system.portees.courte 'interdit')}}selected{{/if}}>Interdit</option></select></div>
+        <div class="bdl-field"><label>Moyenne</label><select name="system.portees.moyenne"><option value="fortune" {{#if (eq system.portees.moyenne 'fortune')}}selected{{/if}}>▲ Fortune</option><option value="normal" {{#if (eq system.portees.moyenne 'normal')}}selected{{/if}}>Normal</option><option value="adversite" {{#if (eq system.portees.moyenne 'adversite')}}selected{{/if}}>▼ Adversité</option><option value="interdit" {{#if (eq system.portees.moyenne 'interdit')}}selected{{/if}}>Interdit</option></select></div>
+        <div class="bdl-field"><label>Longue</label><select name="system.portees.longue"><option value="fortune" {{#if (eq system.portees.longue 'fortune')}}selected{{/if}}>▲ Fortune</option><option value="normal" {{#if (eq system.portees.longue 'normal')}}selected{{/if}}>Normal</option><option value="adversite" {{#if (eq system.portees.longue 'adversite')}}selected{{/if}}>▼ Adversité</option><option value="interdit" {{#if (eq system.portees.longue 'interdit')}}selected{{/if}}>Interdit</option></select></div>
+      </div>
+    </div>
+    <div class="bdl-panel"><textarea name="system.description" rows="3" style="width:100%">{{system.description}}</textarea></div>
+  </section>
+</div>

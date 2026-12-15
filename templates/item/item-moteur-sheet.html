@@ -1,0 +1,60 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge">Moteur (Vaisseau / Véhicule)</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Catégorie de moteur</label>
+        <select name="system.sousType">
+          {{#each moteurSousTypes}}<option value="{{@key}}" {{#if (eq ../system.sousType @key)}}selected{{/if}}>{{this}}</option>{{/each}}
+        </select>
+        <label>Technologie (Long-courrier)</label>
+        <select name="system.tech">
+          <option value="aucune" {{#if (eq system.tech 'aucune')}}selected{{/if}}>Aucune / Standard</option>
+          <option value="helium3" {{#if (eq system.tech 'helium3')}}selected{{/if}}>Hélium 3 (0,1 UA/j)</option>
+          <option value="antimatiere" {{#if (eq system.tech 'antimatiere')}}selected{{/if}}>Antimatière (0,2 UA/j)</option>
+        </select>
+        <label>Rôle</label>
+        <select name="system.role">
+          <option value="principal" {{#if (eq system.role 'principal')}}selected{{/if}}>Principal</option>
+          <option value="secondaire" {{#if (eq system.role 'secondaire')}}selected{{/if}}>Secondaire (max 4 / principal)</option>
+        </select>
+        <label>Rapidité / Bouclier</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.rapidite" value="{{system.rapidite}}" min="0" style="width:65px" />
+          <span>Bouclier +</span><input type="number" name="system.bouclier" value="{{system.bouclier}}" min="0" style="width:65px" />
+        </div>
+        <label>Variante constructeur</label>
+        <select name="system.variante">
+          {{#each variantesMoteurs}}<option value="{{@key}}" {{#if (eq ../system.variante @key)}}selected{{/if}}>{{this.label}}</option>{{/each}}
+        </select>
+        <label>GIST : Recharge (h) & Avaries max</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.rechargeHeures" value="{{system.rechargeHeures}}" min="0" style="width:65px" /> h
+          <input type="number" name="system.avariesMax" value="{{system.avariesMax}}" min="1" max="3" style="width:55px" />
+          <label><input type="checkbox" name="system.gistPret" {{checked system.gistPret}} /> Prêt</label>
+        </div>
+        <label>État & Installation</label>
+        <div class="bdl-meta-row">
+          <select name="system.etat">
+            <option value="ok" {{#if (eq system.etat 'ok')}}selected{{/if}}>Opérationnel</option>
+            <option value="endommage" {{#if (eq system.etat 'endommage')}}selected{{/if}}>Endommagé (▼)</option>
+            <option value="hs" {{#if (eq system.etat 'hs')}}selected{{/if}}>Hors service</option>
+          </select>
+          <label><input type="checkbox" name="system.installe" {{checked system.installe}} /> Installé</label>
+        </div>
+        <label>Complexité / Prix (¤)</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.complexite" value="{{system.complexite}}" min="0" style="width:65px" />
+          <input type="number" name="system.prix" value="{{system.prix}}" min="0" style="width:100px" /> ¤
+        </div>
+      </div>
+    </div>
+    <div class="bdl-panel"><textarea name="system.description" rows="4" style="width:100%">{{system.description}}</textarea></div>
+  </section>
+</div>

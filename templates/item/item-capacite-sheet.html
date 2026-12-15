@@ -1,0 +1,33 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge">Capacité (Rang 0–12)</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Valeur (0–12)</label><input type="number" name="system.valeur" value="{{system.valeur}}" min="0" max="12" />
+        <label>Attribut lié</label>
+        <select name="system.attributLie">
+          {{#each attributs}}
+            {{#unless this.isFortune}}
+              <option value="{{this.key}}" {{#if (eq ../system.attributLie this.key)}}selected{{/if}}>{{this.label}}</option>
+            {{/unless}}
+          {{/each}}
+        </select>
+        <label>Spécialisation</label><input type="text" name="system.specialisation" value="{{system.specialisation}}" placeholder="ex: Fabrication, Divertissement" />
+        <label>Capacité Passive</label><input type="checkbox" name="system.passif" {{checked system.passif}} />
+        <label>▲ Fortune permanent</label><input type="checkbox" name="system.fortune" {{checked system.fortune}} />
+        <label>▼ Adversité permanent</label><input type="checkbox" name="system.adversite" {{checked system.adversite}} />
+        <label>Déplombée (Automo cap 12)</label><input type="checkbox" name="system.deplombe" {{checked system.deplombe}} />
+      </div>
+    </div>
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Notes personnelles</span></div>
+      <textarea name="system.description" rows="5" style="width:100%">{{system.description}}</textarea>
+    </div>
+  </section>
+</div>

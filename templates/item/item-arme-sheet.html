@@ -1,0 +1,61 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge">Arme personnelle</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Catégorie</label>
+        <select name="system.sousType">
+          {{#each armeSousTypes}}<option value="{{@key}}" {{#if (eq ../system.sousType @key)}}selected{{/if}}>{{this}}</option>{{/each}}
+        </select>
+        <label>Code de dégâts (CD)</label><input type="text" name="system.cd" value="{{system.cd}}" placeholder="1d8+2" />
+        <label>Prise en main</label>
+        <select name="system.mains">
+          <option value="1M" {{#if (eq system.mains '1M')}}selected{{/if}}>1 main (1M)</option>
+          <option value="2M" {{#if (eq system.mains '2M')}}selected{{/if}}>2 mains (2M)</option>
+        </select>
+        <label>Variante corporatiste</label>
+        <select name="system.variante">
+          {{#each variantesArmes}}<option value="{{@key}}" {{#if (eq ../system.variante @key)}}selected{{/if}}>{{this.label}}</option>{{/each}}
+        </select>
+        <label>Amélioration (0 à +3)</label><input type="number" name="system.amelioration" value="{{system.amelioration}}" min="0" max="3" />
+        <label>Type de munition</label>
+        <select name="system.typeMunition">
+          <option value="aucune" {{#if (eq system.typeMunition 'aucune')}}selected{{/if}}>Aucune</option>
+          <option value="chargeur" {{#if (eq system.typeMunition 'chargeur')}}selected{{/if}}>Chargeur</option>
+          <option value="explosive" {{#if (eq system.typeMunition 'explosive')}}selected{{/if}}>Munition explosive</option>
+        </select>
+        <label>Tirs (actuels / max)</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.tirsActuels" value="{{system.tirsActuels}}" min="0" style="width:60px" /> /
+          <input type="number" name="system.tirsMax" value="{{system.tirsMax}}" min="0" style="width:60px" />
+        </div>
+        <label>Portées (Min / Moy / Max m)</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.porteeMin" value="{{system.porteeMin}}" min="0" style="width:55px" />
+          <input type="number" name="system.porteeMoy" value="{{system.porteeMoy}}" min="0" style="width:55px" />
+          <input type="number" name="system.porteeMax" value="{{system.porteeMax}}" min="0" style="width:55px" />
+        </div>
+        <label>Complexité / Prix (¤)</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.complexite" value="{{system.complexite}}" min="0" style="width:65px" />
+          <input type="number" name="system.prix" value="{{system.prix}}" min="0" style="width:85px" /> ¤
+        </div>
+        <label>Options</label>
+        <div class="bdl-status-grid">
+          <label class="bdl-status-chip"><input type="checkbox" name="system.nonLethal" {{checked system.nonLethal}} /> Non létal</label>
+          <label class="bdl-status-chip"><input type="checkbox" name="system.fetiche" {{checked system.fetiche}} /> Fétiche</label>
+          <label class="bdl-status-chip"><input type="checkbox" name="system.equipe" {{checked system.equipe}} /> Équipée</label>
+          <label class="bdl-status-chip"><input type="checkbox" name="system.endommage" {{checked system.endommage}} /> Endommagée</label>
+        </div>
+        <label>Effet spécial</label><input type="text" name="system.effet" value="{{system.effet}}" />
+      </div>
+    </div>
+    <div class="bdl-panel"><textarea name="system.description" rows="4" style="width:100%" placeholder="Notes">{{system.description}}</textarea></div>
+  </section>
+</div>

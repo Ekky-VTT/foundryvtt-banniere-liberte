@@ -1,0 +1,46 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge">Logiciel / Système d'exploitation (Ordinav)</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Type</label>
+        <select name="system.sousType">
+          <option value="se" {{#if (eq system.sousType 'se')}}selected{{/if}}>Système d'exploitation (IANOS / ILOS / RAMSES / FREEBOOT)</option>
+          <option value="logiciel" {{#if (eq system.sousType 'logiciel')}}selected{{/if}}>Module logiciel (-1 Ordinav)</option>
+        </select>
+        <label>Clé mécanique</label>
+        <select name="system.cleMecanique">
+          <option value="" {{#if (eq system.cleMecanique '')}}selected{{/if}}>— Aucune —</option>
+          <option value="ianos" {{#if (eq system.cleMecanique 'ianos')}}selected{{/if}}>IANOS (Défaut)</option>
+          <option value="ilos" {{#if (eq system.cleMecanique 'ilos')}}selected{{/if}}>ILOS (-1 Ordinav, ▲ attaque Ordinav)</option>
+          <option value="ramses" {{#if (eq system.cleMecanique 'ramses')}}selected{{/if}}>RAMSES (+1 Ordinav, -6 Brouillage)</option>
+          <option value="freeboot" {{#if (eq system.cleMecanique 'freeboot')}}selected{{/if}}>FREEBOOT (-1 Ordinav, +6 Brouillage)</option>
+          <option value="amplificateur" {{#if (eq system.cleMecanique 'amplificateur')}}selected{{/if}}>Logiciel Amplificateur</option>
+          <option value="decom" {{#if (eq system.cleMecanique 'decom')}}selected{{/if}}>Logiciel Antenne DECOM</option>
+          <option value="camoufleur" {{#if (eq system.cleMecanique 'camoufleur')}}selected{{/if}}>Logiciel Camoufleur</option>
+          <option value="pilotageAssiste" {{#if (eq system.cleMecanique 'pilotageAssiste')}}selected{{/if}}>Logiciel Pilotage assisté</option>
+          <option value="optimisateurGist" {{#if (eq system.cleMecanique 'optimisateurGist')}}selected{{/if}}>Logiciel Optimisateur GIST</option>
+        </select>
+        <label>Modif. Ordinav / Brouillage</label>
+        <div class="bdl-meta-row">
+          <input type="number" name="system.modOrdinav" value="{{system.modOrdinav}}" style="width:65px" />
+          <span>Brouillage</span><input type="number" name="system.modBrouillage" value="{{system.modBrouillage}}" style="width:65px" />
+        </div>
+        <label>▲ Attaque Ordinav (ILOS)</label><input type="checkbox" name="system.fortuneAttaqueOrdinav" {{checked system.fortuneAttaqueOrdinav}} />
+        <label>Actif / Prix (¤)</label>
+        <div class="bdl-meta-row">
+          <label><input type="checkbox" name="system.actif" {{checked system.actif}} /> Actif</label>
+          <input type="number" name="system.prix" value="{{system.prix}}" min="0" style="width:90px" /> ¤
+        </div>
+        <label>Effet</label><input type="text" name="system.effet" value="{{system.effet}}" />
+      </div>
+    </div>
+    <div class="bdl-panel"><textarea name="system.description" rows="4" style="width:100%">{{system.description}}</textarea></div>
+  </section>
+</div>

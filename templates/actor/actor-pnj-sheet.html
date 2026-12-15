@@ -1,0 +1,104 @@
+<div class="bdl-root">
+  <header class="bdl-header">
+    <img class="bdl-portrait" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{actor.name}}" placeholder="Nom du PNJ" />
+      <div class="bdl-meta-row">
+        <label class="bdl-meta-field">Catégorie <input type="text" name="system.categorie" value="{{system.categorie}}" /></label>
+        <label class="bdl-meta-field">Fortune
+          <input type="number" name="system.fortune.value" value="{{system.fortune.value}}" min="0" style="width:45px" /> /
+          <input type="number" name="system.fortune.max" value="{{system.fortune.max}}" min="0" style="width:45px" />
+        </label>
+      </div>
+    </div>
+    <div class="bdl-header-right">
+      <button type="button" class="bdl-btn" data-action="rollAttribut"><i class="fa-solid fa-dice-d6"></i> Attribut (1d6 + {{system.attributsScore}})</button>
+      <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="rollBlessure"><i class="fa-solid fa-kit-medical"></i> Blessure (1d10)</button>
+    </div>
+  </header>
+
+  <section class="bdl-scroll">
+    <div class="bdl-grid-2">
+      <div class="bdl-panel">
+        <div class="bdl-panel-title"><span>Scores génériques</span></div>
+        <div class="bdl-form-grid">
+          <label>Attributs (1d6 + X)</label>
+          <input type="number" name="system.attributsScore" value="{{system.attributsScore}}" min="0" />
+          <label>Capacités (1d10 + Y)</label>
+          <input type="number" name="system.capacitesScore" value="{{system.capacitesScore}}" min="0" />
+        </div>
+      </div>
+
+      <div class="bdl-panel">
+        <div class="bdl-panel-title"><span>Santé</span></div>
+        <div class="bdl-grid-2">
+          <div class="bdl-gauge-box">
+            <div class="bdl-gauge-header"><strong>PV</strong><span><input type="number" name="system.secondaires.pv.value" value="{{system.secondaires.pv.value}}" style="width:44px" /> / <input type="number" name="system.secondaires.pv.max" value="{{system.secondaires.pv.max}}" style="width:44px" /></span></div>
+            <div class="bdl-gauge-bar"><div class="bdl-gauge-fill pv" style="width:{{pvPct}}%"></div></div>
+          </div>
+          <div class="bdl-gauge-box">
+            <div class="bdl-gauge-header"><strong>RDC</strong><span><input type="number" name="system.secondaires.rdc.value" value="{{system.secondaires.rdc.value}}" style="width:44px" /> / <input type="number" name="system.secondaires.rdc.max" value="{{system.secondaires.rdc.max}}" style="width:44px" /></span></div>
+            <div class="bdl-gauge-bar"><div class="bdl-gauge-fill rdc" style="width:{{rdcPct}}%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Caractéristiques Secondaires</span></div>
+      <div class="bdl-grid-7">
+        <div class="bdl-field"><label>Carrure</label><input type="number" name="system.secondaires.carrure" value="{{system.secondaires.carrure}}" /></div>
+        <div class="bdl-field"><label>Rapidité</label><input type="number" name="system.secondaires.rapidite" value="{{system.secondaires.rapidite}}" /></div>
+        <div class="bdl-field"><label>Rés. Phys.</label><input type="number" name="system.secondaires.resPhys" value="{{system.secondaires.resPhys}}" /></div>
+        <div class="bdl-field"><label>Esquive</label><input type="number" name="system.secondaires.esquive" value="{{system.secondaires.esquive}}" /></div>
+        <div class="bdl-field"><label>Rés. Ment.</label><input type="number" name="system.secondaires.resMent" value="{{system.secondaires.resMent}}" /></div>
+        <div class="bdl-field"><label>Aplomb</label><input type="number" name="system.secondaires.aplomb" value="{{system.secondaires.aplomb}}" /></div>
+        <div class="bdl-field"><label>Seuil Bless.</label><input type="number" name="system.secondaires.sb" value="{{system.secondaires.sb}}" /></div>
+      </div>
+    </div>
+
+    <div class="bdl-grid-2">
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span>Capacités maîtrisées (1d10 + {{system.capacitesScore}})</span>
+          <button type="button" class="bdl-btn bdl-btn-sm" data-action="addPNJCap"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        <div class="bdl-item-list">
+          {{#each system.capacitesPNJ}}
+            <div class="bdl-item-row">
+              <button type="button" class="bdl-btn bdl-btn-sm" data-action="rollPNJCap" data-index="{{@index}}"><i class="fa-solid fa-dice-d20"></i></button>
+              <input type="text" name="system.capacitesPNJ.{{@index}}.nom" value="{{this.nom}}" style="flex:1" />
+              <input type="number" name="system.capacitesPNJ.{{@index}}.bonus" value="{{this.bonus}}" style="width:48px" title="Bonus local" />
+              <label class="bdl-tri-check fort"><input type="checkbox" name="system.capacitesPNJ.{{@index}}.fortune" {{checked this.fortune}} />▲</label>
+              <label class="bdl-tri-check adv"><input type="checkbox" name="system.capacitesPNJ.{{@index}}.adversite" {{checked this.adversite}} />▼</label>
+              <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="removePNJCap" data-index="{{@index}}"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span>Armes & Dégâts</span>
+          <button type="button" class="bdl-btn bdl-btn-sm" data-action="addPNJArme"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        <div class="bdl-item-list">
+          {{#each system.armesPNJ}}
+            <div class="bdl-item-row">
+              <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="rollPNJArme" data-index="{{@index}}" title="Lancer les dégâts"><i class="fa-solid fa-burst"></i></button>
+              <input type="text" name="system.armesPNJ.{{@index}}.nom" value="{{this.nom}}" style="flex:1" />
+              <input type="text" name="system.armesPNJ.{{@index}}.cd" value="{{this.cd}}" style="width:68px" placeholder="1d8+2" />
+              <label class="bdl-hint"><input type="checkbox" name="system.armesPNJ.{{@index}}.nonLethal" {{checked this.nonLethal}} /> NL</label>
+              <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="removePNJArme" data-index="{{@index}}"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    </div>
+
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Équipement notable & Notes</span></div>
+      <textarea name="system.equipementNotable" rows="4" style="width:100%">{{system.equipementNotable}}</textarea>
+    </div>
+  </section>
+</div>

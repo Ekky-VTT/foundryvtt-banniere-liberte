@@ -1,0 +1,33 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge">Cargaison / Carburant</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Catégorie</label>
+        <select name="system.sousType">
+          <option value="conteneur" {{#if (eq system.sousType 'conteneur')}}selected{{/if}}>Conteneur / Marchandise</option>
+          <option value="carburant" {{#if (eq system.sousType 'carburant')}}selected{{/if}}>Carburant (Hélium 3 / Deutérium)</option>
+        </select>
+        <label>Gabarit</label>
+        <select name="system.gabarit">
+          <option value="unite" {{#if (eq system.gabarit 'unite')}}selected{{/if}}>Objet unique (1)</option>
+          <option value="coffre" {{#if (eq system.gabarit 'coffre')}}selected{{/if}}>Petit conteneur « coffre » (10)</option>
+          <option value="caisse" {{#if (eq system.gabarit 'caisse')}}selected{{/if}}>Conteneur moyen « caisse » (100)</option>
+          <option value="equipement" {{#if (eq system.gabarit 'equipement')}}selected{{/if}}>Équipement vaisseau non installé (500)</option>
+          <option value="grand" {{#if (eq system.gabarit 'grand')}}selected{{/if}}>Grand conteneur (1 000)</option>
+          <option value="tresGrand" {{#if (eq system.gabarit 'tresGrand')}}selected{{/if}}>Très grand conteneur (10 000)</option>
+        </select>
+        <label>Espace unitaire (cale)</label><input type="number" name="system.espaceUnitaire" value="{{system.espaceUnitaire}}" min="1" />
+        <label>Quantité</label><input type="number" name="system.quantite" value="{{system.quantite}}" min="0" />
+        <label>Prix unitaire (¤)</label><input type="number" name="system.prixUnitaire" value="{{system.prixUnitaire}}" min="0" />
+      </div>
+    </div>
+    <div class="bdl-panel"><textarea name="system.description" rows="4" style="width:100%">{{system.description}}</textarea></div>
+  </section>
+</div>

@@ -1,0 +1,27 @@
+{
+  "TYPES": {
+    "Actor": {
+      "personnage": "Personnage",
+      "pnj": "Personnage Non-Joueur",
+      "vaisseau": "Vaisseau / Véhicule"
+    },
+    "Item": {
+      "origine": "Origine",
+      "antecedent": "Antécédent",
+      "trait": "Trait",
+      "capacite": "Capacité",
+      "arme": "Arme",
+      "armure": "Armure",
+      "accessoire": "Accessoire",
+      "activable": "Objet activable",
+      "consommable": "Consommable",
+      "materiel": "Matériel",
+      "munition": "Munition",
+      "cargaison": "Cargaison / Carburant",
+      "moteur": "Moteur (Vaisseau)",
+      "moduleArmement": "Module d'armement",
+      "moduleUtilitaire": "Module utilitaire",
+      "logicielOrdinav": "Logiciel / SE (Ordinav)"
+    }
+  }
+}

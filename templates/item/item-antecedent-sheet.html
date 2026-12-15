@@ -1,0 +1,32 @@
+<div class="bdl-root">
+  <header class="bdl-header" style="grid-template-columns:64px 1fr">
+    <img class="bdl-portrait" style="width:64px;height:64px" src="{{item.img}}" data-action="editImage" />
+    <div class="bdl-title-block">
+      <input class="bdl-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="bdl-badge bdl-badge-amber">Antécédent criminel</span>
+    </div>
+  </header>
+  <section class="bdl-scroll">
+    <div class="bdl-panel">
+      <div class="bdl-form-grid">
+        <label>Coût (points de Traits)</label><input type="number" name="system.cout" value="{{system.cout}}" min="0" />
+        <label>Prime de départ (¤)</label><input type="number" name="system.prime" value="{{system.prime}}" min="0" step="500" />
+        <label>Budget départ fixe (0 = normal)</label><input type="number" name="system.budgetDepartFixe" value="{{system.budgetDepartFixe}}" min="0" />
+        <label>Réservé aux Automos</label><input type="checkbox" name="system.automoUniquement" {{checked system.automoUniquement}} />
+      </div>
+    </div>
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Modificateurs de Secondaires</span></div>
+      <div class="bdl-grid-4">
+        <div class="bdl-field"><label>Rés. Phys.</label><input type="number" name="system.modifiers.secondaires.resPhys" value="{{system.modifiers.secondaires.resPhys}}" /></div>
+        <div class="bdl-field"><label>Esquive</label><input type="number" name="system.modifiers.secondaires.esquive" value="{{system.modifiers.secondaires.esquive}}" /></div>
+        <div class="bdl-field"><label>Rés. Ment.</label><input type="number" name="system.modifiers.secondaires.resMent" value="{{system.modifiers.secondaires.resMent}}" /></div>
+        <div class="bdl-field"><label>Aplomb</label><input type="number" name="system.modifiers.secondaires.aplomb" value="{{system.modifiers.secondaires.aplomb}}" /></div>
+      </div>
+    </div>
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Notes personnelles</span></div>
+      <textarea name="system.description" rows="5" style="width:100%">{{system.description}}</textarea>
+    </div>
+  </section>
+</div>
