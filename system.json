@@ -55,7 +55,7 @@
   "packs": [],
   "primaryTokenAttribute": "secondaires.pv",
   "secondaryTokenAttribute": "secondaires.rdc",
-  "url": "https://github.com/Ekky-VTT/foundryvtt-la-banniere-de-la-liberte",
-  "manifest": "https://github.com/Ekky-VTT/foundryvtt-la-banniere-de-la-liberte/releases/latest/download/system.json",
-  "download": "https://github.com/Ekky-VTT/foundryvtt-la-banniere-de-la-liberte/releases/download/v0.1.0/system.zip"
+  "url": "https://github.com/Ekky-VTT/foundryvtt-banniere-liberte",
+  "manifest": "https://github.com/Ekky-VTT/foundryvtt-banniere-liberte/releases/latest/download/system.json",
+  "download": "https://github.com/Ekky-VTT/foundryvtt-banniere-liberte/releases/download/v0.1.0/system.zip"
 }
