@@ -88,26 +88,26 @@ Hooks.once("init", async function () {
   ActorsCollection.registerSheet(SYSTEM_ID, PersonnageSheet, {
     types: ["personnage"],
     makeDefault: true,
-    label: "Fiche de Personnage (ATHOS)"
+    label: "Fiche de Personnage"
   });
 
   ActorsCollection.registerSheet(SYSTEM_ID, PNJSheet, {
     types: ["pnj"],
     makeDefault: true,
-    label: "Mini-fiche PNJ (ATHOS)"
+    label: "Mini-fiche PNJ"
   });
 
   ActorsCollection.registerSheet(SYSTEM_ID, VaisseauSheet, {
     types: ["vaisseau"],
     makeDefault: true,
-    label: "Fiche de Vaisseau / Véhicule (ATHOS)"
+    label: "Fiche de Vaisseau / Véhicule"
   });
 
   for (const itemType of Object.keys(CONFIG.Item.dataModels)) {
     ItemsCollection.registerSheet(SYSTEM_ID, createTypedItemSheet(itemType), {
       types: [itemType],
       makeDefault: true,
-      label: `Fiche ${itemType} (ATHOS)`
+      label: `Fiche ${itemType}`
     });
   }
 
@@ -162,6 +162,8 @@ Hooks.once("init", async function () {
   Handlebars.registerHelper("ne", (a, b) => a !== b);
   Handlebars.registerHelper("gt", (a, b) => Number(a) > Number(b));
   Handlebars.registerHelper("gte", (a, b) => Number(a) >= Number(b));
+  Handlebars.registerHelper("and", (...args) => args.slice(0, -1).every(Boolean));
+  Handlebars.registerHelper("not", (a) => !a);
   Handlebars.registerHelper("formatSolars", (v) => `${Number(v || 0).toLocaleString("fr-FR")} ¤`);
   Handlebars.registerHelper("range", (start, end) => {
     const arr = [];

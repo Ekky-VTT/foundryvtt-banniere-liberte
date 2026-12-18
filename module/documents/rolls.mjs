@@ -178,16 +178,18 @@ export async function promptActionRollDialog({
     action: "cancel",
     label: "Annuler",
     icon: "fa-solid fa-xmark",
-    callback: () => null
+    callback: () => false
   });
 
-  return DialogV2.wait({
+  const result = await DialogV2.wait({
     window: { title, icon: "fa-solid fa-dice-d20" },
     classes: ["bdl-dialog"],
     content,
     buttons,
     rejectClose: false
   });
+  if (!result || typeof result !== "object") return null;
+  return result;
 }
 
 function extractDialogForm(form) {

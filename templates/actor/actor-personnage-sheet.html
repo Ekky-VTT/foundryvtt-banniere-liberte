@@ -51,27 +51,31 @@
       <div class="bdl-panel">
         <div class="bdl-panel-title">
           <span><i class="fa-solid fa-sliders"></i> Attributs (Moteur 3d — 1d6 + Valeur)</span>
-          <span class="bdl-hint">Cliquez sur un Attribut pour lancer le dé</span>
+          <span class="bdl-hint">Points ajoutés : <strong>+{{totalAttrAjouts}}</strong> · Cliquez sur un Attribut pour lancer</span>
         </div>
         <div class="bdl-grid-7">
           {{#each attributs}}
             <div class="bdl-attr-card {{#if this.isFortune}}is-fortune{{/if}}">
               <button type="button" class="bdl-attr-roll" data-action="rollAttribut" data-attr="{{this.key}}" title="{{this.linked}}">{{this.label}}</button>
-              <div class="bdl-attr-total">{{this.data.total}}</div>
+              <div class="bdl-attr-total" data-tooltip="{{this.data.tooltip}}" data-tooltip-direction="UP">{{this.data.total}}</div>
+              <div class="bdl-item-meta" title="Score de base (2 + Origine / Antécédent / Traits)">Base {{this.data.baseCalculee}}</div>
+              <div class="bdl-attr-base-row">
+                <button type="button" class="bdl-btn bdl-btn-sm" data-action="attrAjoutsDelta" data-attr="{{this.key}}" data-delta="-1" {{#if (eq this.data.ajouts 0)}}disabled{{/if}} title="Retirer 1 point ajouté">−</button>
+                <span title="Points ajoutés (création / progression)" style="min-width:24px;text-align:center;color:var(--bdl-cyan);font-weight:700">+{{this.data.ajouts}}</span>
+                <button type="button" class="bdl-btn bdl-btn-sm" data-action="attrAjoutsDelta" data-attr="{{this.key}}" data-delta="1" title="Ajouter 1 point">+</button>
+              </div>
               {{#if this.isFortune}}
-                <div class="bdl-attr-base-row">
-                  <input type="number" name="system.attributs.fortune.value" value="{{this.data.value}}" min="0" title="Dés de Fortune disponibles" />
-                  <span>/</span>
-                  <input type="number" name="system.attributs.fortune.max" value="{{this.data.max}}" min="0" max="10" title="Score max de Fortune" />
+                <div class="bdl-attr-base-row" title="Dés de Fortune disponibles aujourd'hui">
+                  <span>Disp.</span>
+                  <input type="number" name="system.attributs.fortune.value" value="{{this.data.value}}" min="0" max="{{this.data.total}}" />
+                  <span>/{{this.data.total}}</span>
                 </div>
               {{else}}
-                <div class="bdl-attr-base-row">
-                  <span>Base</span>
-                  <input type="number" name="system.attributs.{{this.key}}.value" value="{{this.data.value}}" min="0" max="10" />
-                </div>
                 <div class="bdl-tri-row">
-                  <label class="bdl-tri-check fort" title="▲ Fortune permanent"><input type="checkbox" name="system.attributs.{{this.key}}.fortune" {{checked this.data.fortune}} />▲</label>
-                  <label class="bdl-tri-check adv" title="▼ Adversité permanent"><input type="checkbox" name="system.attributs.{{this.key}}.adversite" {{checked this.data.adversite}} />▼</label>
+                  <label class="bdl-tri-check fort" title="▲ Fortune permanent{{#if this.data.effectiveFortune}} (actif){{/if}}"><input type="checkbox" name="system.attributs.{{this.key}}.fortune" {{checked this.data.fortune}} />▲</label>
+                  <label class="bdl-tri-check adv" title="▼ Adversité permanent{{#if this.data.effectiveAdversite}} (actif){{/if}}"><input type="checkbox" name="system.attributs.{{this.key}}.adversite" {{checked this.data.adversite}} />▼</label>
+                  {{#if (and this.data.effectiveFortune (not this.data.fortune))}}<span class="bdl-badge bdl-badge-fort" title="▲ octroyé par un Trait">▲</span>{{/if}}
+                  {{#if (and this.data.effectiveAdversite (not this.data.adversite))}}<span class="bdl-badge bdl-badge-adv" title="▼ octroyé par un Trait ou une Maladie">▼</span>{{/if}}
                 </div>
               {{/if}}
             </div>
@@ -87,14 +91,14 @@
             <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-success" data-action="openBivouac"><i class="fa-solid fa-campground"></i> Bivouac</button>
           </div>
           <div class="bdl-grid-2">
-            <div class="bdl-gauge-box">
+            <div class="bdl-gauge-box" data-tooltip="{{derived.tooltips.pv}}" data-tooltip-direction="UP">
               <div class="bdl-gauge-header">
                 <strong>Points de Vie</strong>
                 <span><input type="number" name="system.secondaires.pv.value" value="{{system.secondaires.pv.value}}" style="width:46px;text-align:center" /> / <strong>{{system.secondaires.pv.max}}</strong></span>
               </div>
               <div class="bdl-gauge-bar"><div class="bdl-gauge-fill pv" style="width:{{pvPct}}%"></div></div>
             </div>
-            <div class="bdl-gauge-box">
+            <div class="bdl-gauge-box" data-tooltip="{{derived.tooltips.rdc}}" data-tooltip-direction="UP">
               <div class="bdl-gauge-header">
                 <strong>Dernière Chance</strong>
                 <span><input type="number" name="system.secondaires.rdc.value" value="{{system.secondaires.rdc.value}}" min="0" style="width:46px;text-align:center" /> / <strong>{{system.secondaires.rdc.max}}</strong></span>
@@ -103,12 +107,12 @@
             </div>
           </div>
           <div class="bdl-grid-3 bdl-mt-sm">
-            <div class="bdl-sec-card"><span class="bdl-sec-label">Rés. Physique</span><span class="bdl-sec-val">{{system.secondaires.resPhys.value}}</span><span class="bdl-sec-sub">+{{system.secondaires.esquive.value}} Esquive</span></div>
-            <div class="bdl-sec-card"><span class="bdl-sec-label">Rés. Mentale</span><span class="bdl-sec-val">{{system.secondaires.resMent.value}}</span></div>
-            <div class="bdl-sec-card"><span class="bdl-sec-label">Aplomb</span><span class="bdl-sec-val">{{system.secondaires.aplomb.value}}</span></div>
-            <div class="bdl-sec-card"><span class="bdl-sec-label">Seuil Blessure</span><span class="bdl-sec-val">{{system.secondaires.sb.value}}</span></div>
-            <div class="bdl-sec-card"><span class="bdl-sec-label">Carrure</span><span class="bdl-sec-val">{{system.secondaires.carrure.value}}</span></div>
-            <div class="bdl-sec-card"><span class="bdl-sec-label">Rapidité</span><span class="bdl-sec-val">{{system.secondaires.rapidite.value}} m</span><span class="bdl-sec-sub">Sprint {{#if derived.canSprint}}{{derived.sprint}}m{{else}}—{{/if}} · Saut {{#if derived.canJump}}{{derived.saut}}m{{else}}—{{/if}}</span></div>
+            <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.resPhys}}" data-tooltip-direction="UP"><span class="bdl-sec-label">Rés. Physique</span><span class="bdl-sec-val">{{system.secondaires.resPhys.value}}</span><span class="bdl-sec-sub">+{{system.secondaires.esquive.value}} Esquive</span></div>
+            <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.resMent}}" data-tooltip-direction="UP"><span class="bdl-sec-label">Rés. Mentale</span><span class="bdl-sec-val">{{system.secondaires.resMent.value}}</span></div>
+            <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.aplomb}}" data-tooltip-direction="UP"><span class="bdl-sec-label">Aplomb</span><span class="bdl-sec-val">{{system.secondaires.aplomb.value}}</span></div>
+            <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.sb}}" data-tooltip-direction="UP"><span class="bdl-sec-label">Seuil Blessure</span><span class="bdl-sec-val">{{system.secondaires.sb.value}}</span></div>
+            <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.carrure}}" data-tooltip-direction="UP"><span class="bdl-sec-label">Carrure</span><span class="bdl-sec-val">{{system.secondaires.carrure.value}}</span></div>
+            <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.rapidite}}" data-tooltip-direction="UP"><span class="bdl-sec-label">Rapidité</span><span class="bdl-sec-val">{{system.secondaires.rapidite.value}} m</span><span class="bdl-sec-sub">Sprint {{#if derived.canSprint}}{{derived.sprint}}m{{else}}—{{/if}} · Saut {{#if derived.canJump}}{{derived.saut}}m{{else}}—{{/if}}</span></div>
           </div>
           <div class="bdl-meta-row bdl-mt-sm">
             <label class="bdl-meta-field">Pesanteur :
@@ -137,8 +141,8 @@
                   </button>
                   <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}{{#if this.system.specialisation}} ({{this.system.specialisation}}){{/if}}</span>
                   {{#if this.system.passif}}<span class="bdl-badge">Passif</span>{{/if}}
-                  {{#if this.system.fortune}}<span class="bdl-badge bdl-badge-fort">▲</span>{{/if}}
-                  {{#if this.system.adversite}}<span class="bdl-badge bdl-badge-adv">▼</span>{{/if}}
+                  {{#if this.effectiveFortune}}<span class="bdl-badge bdl-badge-fort" title="▲ Fortune actif (Capacité, Trait ou Attribut)">▲</span>{{/if}}
+                  {{#if this.effectiveAdversite}}<span class="bdl-badge bdl-badge-adv" title="▼ Adversité actif (Capacité, Trait ou Attribut)">▼</span>{{/if}}
                 </div>
                 <div class="bdl-item-controls">
                   <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-amber" data-action="upgradeCapacite" data-item-id="{{this.id}}" title="Dépenser 1 PP (+1 rang)">+1 PP</button>
@@ -157,9 +161,9 @@
         <div class="bdl-panel-title">
           <span><i class="fa-solid fa-dna"></i> Origine, Antécédent & Traits</span>
           <div class="bdl-item-controls">
-            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="origine">+ Origine</button>
-            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="antecedent">+ Antécédent</button>
-            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="trait">+ Trait</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="pickOrigine" {{#if hasOrigine}}disabled title="Ce personnage possède déjà une Origine (supprimez-la d'abord pour la remplacer)"{{else}}title="Choisir une Origine existante (Compendiums / Monde / Règles)"{{/if}}>+ Origine</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="pickAntecedent" {{#if hasAntecedent}}disabled title="Ce personnage possède déjà un Antécédent (supprimez-le d'abord pour le remplacer)"{{else}}title="Choisir un Antécédent existant (facultatif)"{{/if}}>+ Antécédent</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="pickTrait" title="Choisir un Trait existant (Compendiums / Monde)">+ Trait</button>
           </div>
         </div>
         <div class="bdl-grid-3">
@@ -226,7 +230,15 @@
             {{#each armesEquipees}}
               <div class="bdl-item-row {{#if this.system.endommage}}is-damaged{{/if}}">
                 <div class="bdl-item-left">
-                  <button type="button" class="bdl-btn bdl-btn-sm" data-action="rollArme" data-item-id="{{this.id}}"><i class="fa-solid fa-crosshairs"></i> Tirer</button>
+                  <button type="button" class="bdl-btn bdl-btn-sm" data-action="rollArme" data-item-id="{{this.id}}">
+                    {{#if (eq this.system.sousType 'melee')}}
+                      <i class="fa-solid fa-swords"></i> Taper
+                    {{else if (eq this.system.sousType 'jet')}}
+                      <i class="fa-solid fa-bullseye"></i> Lancer
+                    {{else}}
+                      <i class="fa-solid fa-crosshairs"></i> Tirer
+                    {{/if}}
+                  </button>
                   <div>
                     <div class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</div>
                     <div class="bdl-item-meta">CD {{this.system.cd}} · {{this.system.mains}}{{#if this.system.nonLethal}} · NL{{/if}}{{#if (gt this.system.tirsMax 0)}} · Tirs {{this.system.tirsActuels}}/{{this.system.tirsMax}}{{/if}}</div>
@@ -252,7 +264,14 @@
                   <span class="bdl-badge">CP +{{this.system.cp}}</span>
                   <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
                 </div>
-                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-warn" data-action="toggleDamageItem" data-item-id="{{this.id}}" title="Basculer Endommagée"><i class="fa-solid fa-wrench"></i></button>
+                <div class="bdl-item-controls">
+                  {{#if ../derived.hasStyleUnique}}
+                    <button type="button" class="bdl-btn bdl-btn-sm {{#if this.system.styleUnique}}bdl-btn-success{{else}}bdl-btn-warn{{/if}}" data-action="toggleStyleUnique" data-item-id="{{this.id}}" title="Trait Style unique : marquer cette armure comme votre tenue habituelle (sinon CP ÷ 2)">
+                      {{#if this.system.styleUnique}}★ Style unique{{else}}Hors style (÷2){{/if}}
+                    </button>
+                  {{/if}}
+                  <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-warn" data-action="toggleDamageItem" data-item-id="{{this.id}}" title="Basculer Endommagée"><i class="fa-solid fa-wrench"></i></button>
+                </div>
               </div>
             {{/each}}
             {{#each accessoiresEquipes}}
@@ -327,13 +346,13 @@
         <div class="bdl-panel-title">
           <span><i class="fa-solid fa-boxes-stacked"></i> Cases d'Inventaire : {{system.secondaires.inventaire.value}} / {{system.secondaires.inventaire.max}}{{#if derived.inventaireSurcharge}} <strong class="bdl-alert-danger">(SURCHARGE !)</strong>{{/if}}</span>
           <div class="bdl-item-controls">
-            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="arme">+ Arme</button>
-            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="armure">+ Armure</button>
-            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="accessoire">+ Accessoire</button>
-            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="activable">+ Activable</button>
-            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="consommable">+ Conso.</button>
-            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="materiel">+ Matériel</button>
-            <button type="button" class="bdl-btn bdl-btn-sm" data-action="createItem" data-type="munition">+ Munition</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="pickItem" data-type="arme">+ Arme</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="pickItem" data-type="armure">+ Armure</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="pickItem" data-type="accessoire">+ Accessoire</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="pickItem" data-type="activable">+ Activable</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="pickItem" data-type="consommable">+ Conso.</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="pickItem" data-type="materiel">+ Matériel</button>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="pickItem" data-type="munition">+ Munition</button>
           </div>
         </div>
 
@@ -408,9 +427,21 @@
               <div class="bdl-item-left">
                 <span class="bdl-badge">Matériel</span>
                 <span class="bdl-item-name" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</span>
-                <span class="bdl-item-meta">{{#if this.system.illimite}}Illimité{{else}}Usages {{this.system.usages}}/{{this.system.usagesMax}}{{/if}}</span>
+                <span class="bdl-item-meta">{{#if this.system.illimite}}Illimité{{else}}Usages {{this.system.usages}}/{{this.system.usagesMax}}{{#if (gt this.system.quantite 1)}} · Qté {{this.system.quantite}}{{/if}}{{/if}}</span>
               </div>
-              <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+              <div class="bdl-item-controls">
+                <button type="button" class="bdl-btn bdl-btn-sm" data-action="useMateriel" data-item-id="{{this.id}}" {{#unless this.system.illimite}}{{#if (eq this.system.usages 0)}}disabled{{/if}}{{/unless}} title="Utiliser ce matériel (-1 usage)">
+                  <i class="fa-solid fa-screwdriver-wrench"></i> Utiliser
+                </button>
+                {{#unless this.system.illimite}}
+                  {{#if (ne this.system.usages this.system.usagesMax)}}
+                    <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-amber" data-action="refillMateriel" data-item-id="{{this.id}}" title="Réapprovisionner au maximum ({{this.system.usagesMax}})">
+                      <i class="fa-solid fa-rotate"></i>
+                    </button>
+                  {{/if}}
+                {{/unless}}
+                <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+              </div>
             </div>
           {{/each}}
           {{#each munitions}}
@@ -439,14 +470,14 @@
         </div>
       </div>
 
-      <div class="bdl-grid-2">
-        <div class="bdl-panel">
+      <div class="bdl-grid-2 bdl-bio-grid">
+        <div class="bdl-panel bdl-bio-panel">
           <div class="bdl-panel-title"><span>Apparence</span></div>
-          <textarea name="system.identite.apparence" rows="8" style="width:100%">{{system.identite.apparence}}</textarea>
+          <textarea class="bdl-auto-textarea" name="system.identite.apparence" rows="8">{{system.identite.apparence}}</textarea>
         </div>
-        <div class="bdl-panel">
+        <div class="bdl-panel bdl-bio-panel">
           <div class="bdl-panel-title"><span>Notes & Journal de bord</span></div>
-          <textarea name="system.identite.notes" rows="8" style="width:100%">{{system.identite.notes}}</textarea>
+          <textarea class="bdl-auto-textarea" name="system.identite.notes" rows="8">{{system.identite.notes}}</textarea>
         </div>
       </div>
     {{/if}}

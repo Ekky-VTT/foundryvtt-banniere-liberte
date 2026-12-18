@@ -72,9 +72,9 @@ export async function rollArmePersonnage(actor, arme, { akimboPartner = null } =
   const attr = actor.system.attributs[attrKey];
   const score = useCap ? capVal : Number(attr?.total || 0);
 
-  // Modificateurs automatiques (Report de modificateurs inclus)
-  let defaultFortune = Boolean(attr?.fortune || capItem?.system?.fortune || derived.bourrin || variante.fortuneAttaque);
-  let defaultAdversite = Boolean(attr?.adversite || capItem?.system?.adversite || derived.hasAnyBlessure || derived.prudenceExcessive || actor.system.sante?.etats?.immobilise);
+  // Modificateurs automatiques (Report de modificateurs + Traits inclus)
+  let defaultFortune = Boolean(attr?.effectiveFortune || capItem?.system?.fortune || actor.hasCapacityFortune?.(capName) || derived.bourrin || variante.fortuneAttaque);
+  let defaultAdversite = Boolean(attr?.effectiveAdversite || capItem?.system?.adversite || actor.hasCapacityAdversite?.(capName) || derived.hasAnyBlessure || derived.prudenceExcessive || actor.system.sante?.etats?.immobilise);
 
   if (variante.adversiteNonCyborg && !actor.system.profil?.estCyborgPartiel && !actor.system.profil?.estCyborgComplet) {
     defaultAdversite = true;
@@ -269,11 +269,11 @@ export async function rollDegatsPersonnage(payload) {
           return { fortune: fd.get("fortune") === "on", adversite: fd.get("adversite") === "on" };
         }
       },
-      { action: "cancel", label: "Annuler", callback: () => null }
+      { action: "cancel", label: "Annuler", callback: () => false }
     ],
     rejectClose: false
   });
-  if (!choice) return null;
+  if (!choice || typeof choice !== "object") return null;
 
   let formula = payload.cd;
   if (choice.fortune) formula += " + 1d8[fortune]";
@@ -520,11 +520,11 @@ export async function openBivouacDialog(actor) {
         default: true,
         callback: (_e, btn) => new FormData(btn.form).get("choix")
       },
-      { action: "cancel", label: "Annuler", callback: () => null }
+      { action: "cancel", label: "Annuler", callback: () => false }
     ],
     rejectClose: false
   });
-  if (!choix) return;
+  if (!choix || choix === "cancel" || choix === "close") return;
 
   // Fin des états/toggles temporaires
   await actor.update({
@@ -620,6 +620,45 @@ export async function useConsommable(actor, item) {
 }
 
 /**
+ * Utilisation d'un Matériel / Matière première (décrémente 1 usage, sauf si illimité).
+ */
+export async function useMateriel(actor, item) {
+  const illimite = Boolean(item.system.illimite);
+  const usages = Number(item.system.usages || 0);
+  const usagesMax = Number(item.system.usagesMax || 1);
+  const quantite = Number(item.system.quantite || 1);
+
+  if (!illimite && usages <= 0) {
+    ui.notifications.warn(`${item.name} n'a plus d'utilisations disponibles (0 / ${usagesMax}).`);
+    return;
+  }
+
+  let statusText = "Utilisation illimitée";
+  if (!illimite) {
+    const nextUsages = usages - 1;
+    if (nextUsages <= 0 && quantite > 1) {
+      await item.update({
+        "system.quantite": quantite - 1,
+        "system.usages": usagesMax
+      });
+      statusText = `1 unité consommée (reste ${quantite - 1} × ${usagesMax} usages).`;
+    } else {
+      await item.update({ "system.usages": nextUsages });
+      statusText = nextUsages > 0
+        ? `Usages restants : <strong>${nextUsages} / ${usagesMax}</strong>.`
+        : `<span class="bdl-alert-warn">Épuisé (0 / ${usagesMax})</span>.`;
+    }
+  }
+
+  const capHint = item.system.capaciteLiee ? `<p>Capacité associée : <strong>${item.system.capaciteLiee}</strong></p>` : "";
+  await postSimpleChatCard(
+    actor,
+    `Matériel — ${item.name}`,
+    `<p>${actor.name} utilise <strong>${item.name}</strong>.</p>${capHint}<p>${statusText}</p>`
+  );
+}
+
+/**
  * Activation d'un Objet activable (DD = ddActivation || ceil(complexite / 2)).
  */
 export async function useActivable(actor, item) {
@@ -641,8 +680,8 @@ export async function useActivable(actor, item) {
     score,
     dieFaces,
     defaultDD: dd,
-    defaultFortune: Boolean(capItem?.system?.fortune || actor.system.attributs?.[attrKey]?.fortune),
-    defaultAdversite: Boolean(capItem?.system?.adversite || actor.system.attributs?.[attrKey]?.adversite || item.system.endommage),
+    defaultFortune: Boolean(capItem?.system?.fortune || actor.hasCapacityFortune?.(capName) || actor.system.attributs?.[attrKey]?.effectiveFortune),
+    defaultAdversite: Boolean(capItem?.system?.adversite || actor.hasCapacityAdversite?.(capName) || actor.system.attributs?.[attrKey]?.effectiveAdversite || item.system.endommage),
     fortuneDisponible: Number(actor.system.attributs?.fortune?.value || 0)
   });
   if (!res) return null;
@@ -695,11 +734,11 @@ export async function rollChasseursDePrimes(actor) {
           return { unionSolaire: fd.get("unionSolaire") === "on", repMod: Number(fd.get("repMod") || 0) };
         }
       },
-      { action: "cancel", label: "Annuler", callback: () => null }
+      { action: "cancel", label: "Annuler", callback: () => false }
     ],
     rejectClose: false
   });
-  if (!choice) return null;
+  if (!choice || typeof choice !== "object") return null;
 
   const finalDD = Math.max(1, dd - choice.repMod);
   const formula = choice.unionSolaire ? "2d10" : "1d10";

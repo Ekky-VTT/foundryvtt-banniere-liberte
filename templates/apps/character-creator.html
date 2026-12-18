@@ -102,24 +102,34 @@
           </div>
           <div class="bdl-meta-row" style="margin-bottom:10px">
             <input type="text" id="bdl-custom-trait-name" placeholder="Ajouter un Trait (ex: Codeur, Poissard...)" style="flex:1" />
-            <input type="number" id="bdl-custom-trait-cout" value="2" style="width:65px" title="Coût (négatif pour un Trait négatif)" />
+            <select id="bdl-custom-trait-cat" style="width:95px" title="Catégorie du Trait">
+              <option value="positif">Positif</option>
+              <option value="negatif">Négatif</option>
+            </select>
+            <input type="number" id="bdl-custom-trait-cout" value="2" style="width:65px" title="Coût en points (un Trait négatif rapporte automatiquement ses points)" />
             <button type="button" class="bdl-btn bdl-btn-sm" data-action="addCustomTrait">+ Ajouter</button>
           </div>
-          {{#if state.customTraits.length}}
-            <div class="bdl-item-list" style="margin-bottom:10px">
-              {{#each state.customTraits}}
-                <div class="bdl-item-row">
-                  <strong>{{this.name}}</strong>
-                  <span class="bdl-badge">{{this.system.cout}} pts</span>
-                </div>
-              {{/each}}
+          {{#if preview.allTraits.length}}
+            <div class="bdl-panel" style="margin-bottom:10px;border-color:var(--bdl-cyan-dim)">
+              <div class="bdl-hint" style="margin-bottom:6px">Traits retenus ({{preview.allTraits.length}}) :</div>
+              <div class="bdl-item-list">
+                {{#each preview.allTraits}}
+                  <div class="bdl-item-row">
+                    <strong>{{this.name}}</strong>
+                    <div class="bdl-item-controls">
+                      <span class="bdl-badge {{#if this.isNegatif}}bdl-badge-adv{{else}}bdl-badge-fort{{/if}}">{{this.signedCost}} pts</span>
+                      <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="removeTrait" data-id="{{this.id}}" title="Retirer ce Trait"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                  </div>
+                {{/each}}
+              </div>
             </div>
           {{/if}}
           <div class="bdl-item-list">
             {{#each traitsList}}
               <button type="button" class="bdl-item-row {{#if this.selected}}bdl-btn-active{{/if}}" style="cursor:pointer;width:100%;text-align:left" data-action="toggleTrait" data-id="{{this.id}}">
                 <span>{{this.name}}</span>
-                <span class="bdl-badge">{{this.system.cout}} pts</span>
+                <span class="bdl-badge {{#if this.isNegatif}}bdl-badge-adv{{else}}bdl-badge-fort{{/if}}">{{this.signedCost}} pts</span>
               </button>
             {{else}}
               <p class="bdl-hint">Aucun compendium de Traits installé : ajoutez vos Traits manuellement ci-dessus ou installez un module de contenu.</p>
@@ -131,23 +141,40 @@
       {{#if (eq step 4)}}
         <div class="bdl-panel">
           <div class="bdl-panel-title">
-            <span>Étape 6 — Capacités ({{preview.capRemaining}} / {{preview.capBudget}} pts · {{preview.activeCapCount}}/{{budgets.maxCapacitesCount}} emplacements · max 3 pts/cap.)</span>
+            <span>Étape 6 — Capacités ({{preview.capRemaining}} / {{preview.capBudget}} pts · {{preview.activeCapCount}}/{{budgets.maxCapacitesCount}} emplacements · rang max 3 avant bonus Antécédent)</span>
           </div>
           {{#if preview.antecedent}}
-            <p class="bdl-auto-success-banner"><i class="fa-solid fa-star"></i> Antécédent actif : <strong>+1 automatique</strong> appliqué à toutes vos Capacités inscrites !</p>
+            <div class="bdl-auto-success-banner">
+              <i class="fa-solid fa-star"></i> <strong>Règle officielle (p. 184)</strong> : posséder un Antécédent (<em>{{preview.antecedent.name}}</em>) octroie <strong>+1 à toutes vos Capacités inscrites</strong> en fin d'étape.
+            </div>
+            {{#if preview.antecedent.system.capaciteChoix.length}}
+              <div class="bdl-panel bdl-mt-sm" style="border-color:var(--bdl-amber);margin-bottom:8px">
+                <div class="bdl-meta-row">
+                  <strong style="color:var(--bdl-amber)"><i class="fa-solid fa-hand-pointer"></i> Capacité offerte au choix ({{preview.antecedent.name}}) :</strong>
+                  {{#each preview.antecedent.system.capaciteChoix}}
+                    <button type="button" class="bdl-btn bdl-btn-sm {{#if (eq ../state.antecedentCapChoice this)}}bdl-btn-active{{/if}}" data-action="selectAntecedentCapChoice" data-cap="{{this}}">{{this}} (+1 offert)</button>
+                  {{/each}}
+                </div>
+              </div>
+            {{/if}}
           {{/if}}
           <div class="bdl-grid-2 bdl-mt-sm">
             {{#each preview.capEntries}}
               <div class="bdl-item-row" {{#if this.forbidden}}style="opacity:0.4"{{/if}}>
                 <div>
                   <strong>{{this.nom}}</strong> {{#if this.passif}}<span class="bdl-badge">P</span>{{/if}}
-                  <div class="bdl-item-meta">{{this.attribut}}{{#if (gt this.freeRank 0)}} · Offert +1{{/if}}{{#if this.hasAntecedentBonus}} · Antécédent +1{{/if}}</div>
+                  <div class="bdl-item-meta">
+                    {{this.attribut}}
+                    {{#if (gt this.freeRank 0)}} · <span style="color:var(--bdl-amber)">Offert +1</span>{{/if}}
+                    {{#if this.hasAntecedentBonus}} · <span style="color:var(--bdl-fortune)">Antécédent +1</span>{{/if}}
+                  </div>
                 </div>
                 <div class="bdl-item-controls">
                   {{#unless this.forbidden}}
-                    <button type="button" class="bdl-btn bdl-btn-sm" data-action="capDelta" data-cap="{{this.nom}}" data-delta="-1">−</button>
-                    <strong style="min-width:24px;text-align:center">{{this.finalVal}}</strong>
-                    <button type="button" class="bdl-btn bdl-btn-sm" data-action="capDelta" data-cap="{{this.nom}}" data-delta="1">+</button>
+                    <button type="button" class="bdl-btn bdl-btn-sm" data-action="capDelta" data-cap="{{this.nom}}" data-delta="-1" title="Retirer 1 pt dépensé">−</button>
+                    <span class="bdl-hint" title="Points dépensés sur le budget" style="min-width:22px;text-align:center">{{this.spent}}</span>
+                    <button type="button" class="bdl-btn bdl-btn-sm" data-action="capDelta" data-cap="{{this.nom}}" data-delta="1" title="Dépenser 1 pt">+</button>
+                    <span class="bdl-badge {{#if (gt this.finalVal 0)}}bdl-badge-fort{{/if}}" title="Rang final sur la fiche" style="min-width:44px;justify-content:center">→ {{this.finalVal}}</span>
                   {{/unless}}
                 </div>
               </div>
@@ -193,7 +220,7 @@
 
     <!-- SIDEBAR APERÇU EN DIRECT -->
     <aside class="bdl-creator-sidebar">
-      <div class="bdl-panel-title"><span>Aperçu ATHOS</span></div>
+      <div class="bdl-panel-title"><span>Aperçu du personnage</span></div>
       <div class="bdl-item-list">
         <div class="bdl-item-row"><span>PV max (cap 20)</span><strong>{{preview.sec.pvMax}}</strong></div>
         <div class="bdl-item-row"><span>RDC max (cap 8)</span><strong>{{preview.sec.rdcMax}}</strong></div>

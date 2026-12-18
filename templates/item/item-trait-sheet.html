@@ -21,6 +21,14 @@
       </div>
     </div>
     <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Modificateurs d'Attributs (modifie le score de Base)</span></div>
+      <div class="bdl-grid-4">
+        {{#each attributs}}
+          <div class="bdl-field"><label>{{this.short}}</label><input type="number" name="system.modifiers.attributs.{{this.key}}" value="{{lookup ../system.modifiers.attributs this.key}}" /></div>
+        {{/each}}
+      </div>
+    </div>
+    <div class="bdl-panel">
       <div class="bdl-panel-title"><span>Modificateurs de Secondaires</span></div>
       <div class="bdl-grid-4">
         <div class="bdl-field"><label>PV</label><input type="number" name="system.modifiers.secondaires.pv" value="{{system.modifiers.secondaires.pv}}" /></div>
@@ -32,6 +40,40 @@
         <div class="bdl-field"><label>Rés. Ment.</label><input type="number" name="system.modifiers.secondaires.resMent" value="{{system.modifiers.secondaires.resMent}}" /></div>
         <div class="bdl-field"><label>Aplomb</label><input type="number" name="system.modifiers.secondaires.aplomb" value="{{system.modifiers.secondaires.aplomb}}" /></div>
         <div class="bdl-field"><label>Seuil Bless.</label><input type="number" name="system.modifiers.secondaires.sb" value="{{system.modifiers.secondaires.sb}}" /></div>
+      </div>
+    </div>
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>▲ Fortune / ▼ Adversité permanents — Attributs</span></div>
+      <div class="bdl-grid-3">
+        {{#each attrModStates}}
+          <div class="bdl-item-row">
+            <strong>{{this.label}}</strong>
+            <div class="bdl-item-controls">
+              <button type="button" class="bdl-btn bdl-btn-sm {{#if this.hasFortune}}bdl-btn-success{{else}}{{/if}}" style="{{#unless this.hasFortune}}opacity:0.45{{/unless}}" data-action="toggleModAttr" data-kind="fortune" data-attr="{{this.key}}" title="▲ Fortune permanent sur {{this.label}}">▲</button>
+              <button type="button" class="bdl-btn bdl-btn-sm {{#if this.hasAdversite}}bdl-btn-danger{{else}}{{/if}}" style="{{#unless this.hasAdversite}}opacity:0.45{{/unless}}" data-action="toggleModAttr" data-kind="adversite" data-attr="{{this.key}}" title="▼ Adversité permanent sur {{this.label}}">▼</button>
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    </div>
+    <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>▲ Fortune / ▼ Adversité permanents — Capacités</span></div>
+      <div class="bdl-meta-row" style="margin-bottom:8px">
+        <select id="bdl-trait-cap-select" style="flex:1">
+          {{#each capacitesRef}}
+            <option value="{{this.nom}}">{{this.nom}} ({{this.attribut}})</option>
+          {{/each}}
+        </select>
+        <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-success" data-action="addModCap" data-kind="fortune">+ ▲ Fortune</button>
+        <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="addModCap" data-kind="adversite">+ ▼ Adversité</button>
+      </div>
+      <div class="bdl-status-grid">
+        {{#each fortuneCapacites}}
+          <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-success" data-action="removeModCap" data-kind="fortune" data-cap="{{this}}" title="Cliquer pour retirer">▲ {{this}} ×</button>
+        {{/each}}
+        {{#each adversiteCapacites}}
+          <button type="button" class="bdl-btn bdl-btn-sm bdl-btn-danger" data-action="removeModCap" data-kind="adversite" data-cap="{{this}}" title="Cliquer pour retirer">▼ {{this}} ×</button>
+        {{/each}}
       </div>
     </div>
     <div class="bdl-panel">

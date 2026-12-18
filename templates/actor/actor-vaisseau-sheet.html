@@ -43,13 +43,13 @@
   <!-- BANDEAU DES 7 CARACTÉRISTIQUES VAISSEAU -->
   <div style="padding:8px 14px;background:#0c1422;border-bottom:1px solid var(--bdl-border)">
     <div class="bdl-grid-7">
-      <div class="bdl-sec-card"><span class="bdl-sec-label">Maniabilité</span><span class="bdl-sec-val">{{system.stats.maniabilite.total}}</span><span class="bdl-sec-sub">DD Pilotage</span></div>
-      <div class="bdl-sec-card"><span class="bdl-sec-label">Résistance</span><span class="bdl-sec-val">{{system.stats.resistance.total}}</span>{{#if (gt derived.bonusPilote 0)}}<span class="bdl-sec-sub">+{{derived.bonusPilote}} Pilote</span>{{/if}}</div>
-      <div class="bdl-sec-card"><span class="bdl-sec-label">Bouclier</span><span class="bdl-sec-val">+{{system.stats.bouclier.total}}</span><span class="bdl-sec-sub">Bulle rosad.</span></div>
-      <div class="bdl-sec-card"><span class="bdl-sec-label">Seuil Avarie</span><span class="bdl-sec-val">{{system.stats.seuilAvarie.total}}</span></div>
-      <div class="bdl-sec-card"><span class="bdl-sec-label">Ordinav</span><span class="bdl-sec-val">{{system.stats.ordinav.total}}</span><span class="bdl-sec-sub">1d6 + {{system.stats.ordinav.total}}</span></div>
-      <div class="bdl-sec-card"><span class="bdl-sec-label">Brouillage</span><span class="bdl-sec-val">{{system.stats.brouillage.total}}</span></div>
-      <div class="bdl-sec-card"><span class="bdl-sec-label">Rapidité</span><span class="bdl-sec-val">{{system.stats.rapidite.total}}</span></div>
+      <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.maniabilite}}" data-tooltip-direction="DOWN"><span class="bdl-sec-label">Maniabilité</span><span class="bdl-sec-val">{{system.stats.maniabilite.total}}</span><span class="bdl-sec-sub">DD Pilotage</span></div>
+      <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.resistance}}" data-tooltip-direction="DOWN"><span class="bdl-sec-label">Résistance</span><span class="bdl-sec-val">{{system.stats.resistance.total}}</span>{{#if (gt derived.bonusPilote 0)}}<span class="bdl-sec-sub">+{{derived.bonusPilote}} Pilote</span>{{/if}}</div>
+      <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.bouclier}}" data-tooltip-direction="DOWN"><span class="bdl-sec-label">Bouclier</span><span class="bdl-sec-val">+{{system.stats.bouclier.total}}</span><span class="bdl-sec-sub">Bulle rosad.</span></div>
+      <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.seuilAvarie}}" data-tooltip-direction="DOWN"><span class="bdl-sec-label">Seuil Avarie</span><span class="bdl-sec-val">{{system.stats.seuilAvarie.total}}</span></div>
+      <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.ordinav}}" data-tooltip-direction="DOWN"><span class="bdl-sec-label">Ordinav</span><span class="bdl-sec-val">{{system.stats.ordinav.total}}</span><span class="bdl-sec-sub">1d6 + {{system.stats.ordinav.total}}</span></div>
+      <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.brouillage}}" data-tooltip-direction="DOWN"><span class="bdl-sec-label">Brouillage</span><span class="bdl-sec-val">{{system.stats.brouillage.total}}</span></div>
+      <div class="bdl-sec-card" data-tooltip="{{derived.tooltips.rapidite}}" data-tooltip-direction="DOWN"><span class="bdl-sec-label">Rapidité</span><span class="bdl-sec-val">{{system.stats.rapidite.total}}</span></div>
     </div>
   </div>
 

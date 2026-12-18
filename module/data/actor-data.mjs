@@ -3,6 +3,7 @@ const { ArrayField, BooleanField, HTMLField, NumberField, SchemaField, StringFie
 function creerAttributSchema(initialValue = 2) {
   return new SchemaField({
     value: new NumberField({ initial: initialValue, min: 0, max: 10, integer: true }),
+    ajouts: new NumberField({ initial: 0, min: 0, max: 10, integer: true }),
     mod: new NumberField({ initial: 0, integer: true }),
     total: new NumberField({ initial: initialValue, integer: true }),
     fortune: new BooleanField({ initial: false }),
@@ -57,6 +58,7 @@ export class PersonnageData extends foundry.abstract.TypeDataModel {
         fortune: new SchemaField({
           value: new NumberField({ initial: 2, min: 0, integer: true }),
           max: new NumberField({ initial: 2, min: 0, max: 10, integer: true }),
+          ajouts: new NumberField({ initial: 0, min: 0, max: 10, integer: true }),
           mod: new NumberField({ initial: 0, integer: true }),
           total: new NumberField({ initial: 2, integer: true }),
           fortune: new BooleanField({ initial: false }),

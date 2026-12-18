@@ -16,6 +16,7 @@ import {
   rollMainsNues,
   openBivouacDialog,
   useConsommable,
+  useMateriel,
   useActivable,
   rollChasseursDePrimes
 } from "./combat-sol.mjs";
@@ -87,31 +88,62 @@ export class BanniereActor extends Actor {
 
     derived.capacitesCount = capacites.length;
 
-    // 1. Collecte des modificateurs structurés (Origines + Antécédents + Traits)
+    // 1. Collecte des modificateurs structurés (Origines + Antécédents + Traits) avec traçabilité pour infobulles
+    const fmtSign = (n) => (n >= 0 ? `+${n}` : `${n}`);
     const modAttr = Object.fromEntries(ALL_ATTRIBUT_KEYS.map(k => [k, 0]));
+    const attrSources = Object.fromEntries(ALL_ATTRIBUT_KEYS.map(k => [k, []]));
     const modSec = { pv: 0, rdc: 0, carrure: 0, rapidite: 0, resPhys: 0, esquive: 0, resMent: 0, aplomb: 0, sb: 0 };
+    const secSources = { pv: [], rdc: [], carrure: [], rapidite: [], resPhys: [], esquive: [], resMent: [], aplomb: [], sb: [] };
     const fortAttrSet = new Set();
     const advAttrSet = new Set();
+    const fortAttrSources = Object.fromEntries(ALL_ATTRIBUT_KEYS.map(k => [k, []]));
+    const advAttrSources = Object.fromEntries(ALL_ATTRIBUT_KEYS.map(k => [k, []]));
+    const fortCapSet = new Set();
+    const advCapSet = new Set();
 
-    const applyModifierBlock = (mods) => {
+    const applyModifierBlock = (mods, sourceLabel) => {
       if (!mods) return;
-      for (const k of ALL_ATTRIBUT_KEYS) modAttr[k] += Number(mods.attributs?.[k] || 0);
-      for (const k of Object.keys(modSec)) modSec[k] += Number(mods.secondaires?.[k] || 0);
-      for (const a of (mods.fortuneAttributs || [])) if (a) fortAttrSet.add(a);
-      for (const a of (mods.adversiteAttributs || [])) if (a) advAttrSet.add(a);
+      for (const k of ALL_ATTRIBUT_KEYS) {
+        const v = Number(mods.attributs?.[k] || 0);
+        if (v !== 0) {
+          modAttr[k] += v;
+          attrSources[k].push(`${fmtSign(v)} ${sourceLabel}`);
+        }
+      }
+      for (const k of Object.keys(modSec)) {
+        const v = Number(mods.secondaires?.[k] || 0);
+        if (v !== 0) {
+          modSec[k] += v;
+          secSources[k].push(`${fmtSign(v)} ${sourceLabel}`);
+        }
+      }
+      for (const a of (mods.fortuneAttributs || [])) {
+        if (a) {
+          fortAttrSet.add(a);
+          if (fortAttrSources[a]) fortAttrSources[a].push(sourceLabel);
+        }
+      }
+      for (const a of (mods.adversiteAttributs || [])) {
+        if (a) {
+          advAttrSet.add(a);
+          if (advAttrSources[a]) advAttrSources[a].push(sourceLabel);
+        }
+      }
+      for (const c of (mods.fortuneCapacites || [])) if (c) fortCapSet.add(normalizeText(c));
+      for (const c of (mods.adversiteCapacites || [])) if (c) advCapSet.add(normalizeText(c));
     };
 
     for (const o of origines) {
-      applyModifierBlock(o.system.modifiers);
+      applyModifierBlock(o.system.modifiers, `${o.name} (Origine)`);
       if (o.system.estAutomo) sys.profil.estAutomo = true;
       if (o.system.estShahmarane) sys.profil.estShahmarane = true;
     }
     for (const a of antecedents) {
-      applyModifierBlock(a.system.modifiers);
+      applyModifierBlock(a.system.modifiers, `${a.name} (Antécédent)`);
       if (normalizeText(a.name).includes("deplombe")) sys.profil.estDeplombe = true;
     }
     for (const t of traits) {
-      applyModifierBlock(t.system.modifiers);
+      applyModifierBlock(t.system.modifiers, `${t.name} (Trait)`);
       const cle = normalizeText(t.system.cleMecanique || t.name);
       if (cle.includes("poissard")) derived.poissard = true;
       if (cle.includes("bourrin")) derived.bourrin = true;
@@ -139,15 +171,33 @@ export class BanniereActor extends Actor {
       }
     }
 
-    // 2. Calcul des 7 Attributs (.total)
+    // 2. Calcul des 7 Attributs (.baseCalculee, .total et infobulle détaillée)
     for (const k of BASE_ATTRIBUT_KEYS) {
       const a = sys.attributs[k];
-      a.total = Math.max(0, Number(a.value || 0) + Number(a.mod || 0) + modAttr[k]);
+      const baseInit = Number(a.value || 0);
+      a.baseCalculee = Math.max(0, baseInit + modAttr[k]);
+      a.total = Math.max(a.baseCalculee, a.baseCalculee + Number(a.ajouts || 0) + Number(a.mod || 0));
       a.effectiveFortune = Boolean(a.fortune || fortAttrSet.has(k));
       a.effectiveAdversite = Boolean(a.adversite || advAttrSet.has(k));
+      const lines = [`Base initiale : ${baseInit}`, ...attrSources[k]];
+      if (a.ajouts) lines.push(`+${a.ajouts} Points ajoutés`);
+      if (a.mod) lines.push(`${fmtSign(a.mod)} Modificateur libre`);
+      if (fortAttrSources[k]?.length) lines.push(`▲ Fortune : ${fortAttrSources[k].join(", ")}`);
+      if (advAttrSources[k]?.length) lines.push(`▼ Adversité : ${advAttrSources[k].join(", ")}`);
+      lines.push(`<strong>Total : ${a.total}</strong>`);
+      a.tooltip = lines.join("<br>");
     }
     const fort = sys.attributs.fortune;
-    fort.total = Math.max(0, Number(fort.max || 0) + Number(fort.mod || 0) + modAttr.fortune);
+    const fortInit = Number(fort.max || 0);
+    fort.baseCalculee = Math.max(0, fortInit + modAttr.fortune);
+    fort.total = Math.max(fort.baseCalculee, fort.baseCalculee + Number(fort.ajouts || 0) + Number(fort.mod || 0));
+    {
+      const lines = [`Base initiale : ${fortInit}`, ...attrSources.fortune];
+      if (fort.ajouts) lines.push(`+${fort.ajouts} Points ajoutés`);
+      if (fort.mod) lines.push(`${fmtSign(fort.mod)} Modificateur libre`);
+      lines.push(`<strong>Total : ${fort.total}</strong>`);
+      fort.tooltip = lines.join("<br>");
+    }
 
     const CAR = sys.attributs.caractere.total;
     const DIS = sys.attributs.discernement.total;
@@ -189,35 +239,81 @@ export class BanniereActor extends Actor {
 
       // Si armure endommagée, perd son CP mais les Capacités d'armure restent actives !
       if (!arm.system.endommage) {
-        let cp = Math.max(0, Number(arm.system.cp || 0) + Number(arm.system.amelioration || 0) + Number(varCfg.cpMod || 0));
-        if (derived.hasStyleUnique && !arm.system.styleUnique) cp = ceilDiv(cp, 2);
-        bonusResPhysEquip += cp;
+        const baseCp = Number(arm.system.cp || 0);
+        const amel = Number(arm.system.amelioration || 0);
+        const varCp = Number(varCfg.cpMod || 0);
+        let cp = Math.max(0, baseCp + amel + varCp);
+        const details = [];
+        if (amel) details.push(`+${amel} amél.`);
+        if (varCp) details.push(`${fmtSign(varCp)} ${varCfg.label}`);
+        if (derived.hasStyleUnique && !arm.system.styleUnique) {
+          cp = ceilDiv(cp, 2);
+          details.push("÷2 hors Style unique");
+        }
+        if (cp) {
+          bonusResPhysEquip += cp;
+          secSources.resPhys.push(`+${cp} ${arm.name} (Armure${details.length ? ` · ${details.join(", ")}` : ""})`);
+        } else if (details.length) {
+          secSources.resPhys.push(`0 ${arm.name} (Armure · ${details.join(", ")})`);
+        }
+      } else {
+        secSources.resPhys.push(`0 ${arm.name} (Endommagée)`);
       }
 
       let modRap = Number(arm.system.modRapidite || 0);
       if (varCfg.rapiditeMod && modRap < 0) modRap = Math.min(0, modRap - varCfg.rapiditeMod); // Primus réduit le malus de 1
-      modRapiditeEquip += modRap;
+      if (modRap) {
+        modRapiditeEquip += modRap;
+        secSources.rapidite.push(`${fmtSign(modRap)} ${arm.name} (Armure)`);
+      }
 
       let modCar = Number(arm.system.modCarrure || 0);
       if (varCfg.carrureMod && modCar > 0) modCar = Math.max(0, modCar + varCfg.carrureMod);
-      modCarrureEquip += modCar;
+      if (modCar) {
+        modCarrureEquip += modCar;
+        secSources.carrure.push(`${fmtSign(modCar)} ${arm.name} (Armure)`);
+      }
     }
 
-    if (hasArmureLegere) bonusResPhysEquip += capArmureLegere;
-    if (hasArmureLourde) bonusResPhysEquip += capArmureLourde;
+    if (hasArmureLegere && capArmureLegere) {
+      bonusResPhysEquip += capArmureLegere;
+      secSources.resPhys.push(`+${capArmureLegere} Armure légère (Capacité)`);
+    }
+    if (hasArmureLourde && capArmureLourde) {
+      bonusResPhysEquip += capArmureLourde;
+      secSources.resPhys.push(`+${capArmureLourde} Armure lourde (Capacité)`);
+    }
 
     for (const acc of accessoiresEquipes) {
       if (!acc.system.endommage) {
-        bonusResPhysEquip += Number(acc.system.cp || 0);
+        const accCp = Number(acc.system.cp || 0);
+        if (accCp) {
+          bonusResPhysEquip += accCp;
+          secSources.resPhys.push(`+${accCp} ${acc.name} (Accessoire)`);
+        }
         if (acc.system.doubleInventaire) doubleInventaire = true;
         bonusCasesInventaire += Number(acc.system.casesBonusInventaire || 0);
       }
-      modRapiditeEquip += Number(acc.system.modRapidite || 0);
-      modCarrureEquip += Number(acc.system.modCarrure || 0);
+      const accRap = Number(acc.system.modRapidite || 0);
+      if (accRap) {
+        modRapiditeEquip += accRap;
+        secSources.rapidite.push(`${fmtSign(accRap)} ${acc.name} (Accessoire)`);
+      }
+      const accCar = Number(acc.system.modCarrure || 0);
+      if (accCar) {
+        modCarrureEquip += accCar;
+        secSources.carrure.push(`${fmtSign(accCar)} ${acc.name} (Accessoire)`);
+      }
     }
 
     for (const act of activables) {
-      if (act.system.equipe) modCarrureEquip += Number(act.system.modCarrure || 0);
+      if (act.system.equipe) {
+        const actCar = Number(act.system.modCarrure || 0);
+        if (actCar) {
+          modCarrureEquip += actCar;
+          secSources.carrure.push(`${fmtSign(actCar)} ${act.name} (Activable)`);
+        }
+      }
     }
 
     // 5. Blessures actives
@@ -310,6 +406,82 @@ export class BanniereActor extends Actor {
     if (totalMunitions > 0) usedCases += ceilDiv(totalMunitions, 5);
     sec.inventaire.value = usedCases;
     derived.inventaireSurcharge = usedCases > sec.inventaire.max;
+
+    // Infobulles détaillées pour les 9 Caractéristiques Secondaires (PJ)
+    const fragilite = Boolean(sys.sante?.maladies?.fragiliteOsseuse && sys.sante.maladies.fragiliteOsseuse !== "aucune");
+    const buildTip = (title, lines, totalStr) => [`<strong>${title}</strong>`, ...lines, `<strong>= ${totalStr}</strong>`].join("<br>");
+
+    derived.tooltips = {
+      pv: buildTip("Points de Vie max", [
+        `(ROB ${ROB} + VIG ${VIG}) × 3 = ${(ROB + VIG) * 3}`,
+        ...(capEndurance ? [`+${capEndurance} Endurance (Capacité)`] : []),
+        ...secSources.pv,
+        ...(sec.pv.mod ? [`${fmtSign(sec.pv.mod)} Modificateur libre`] : []),
+        `Plafond PJ : ${CREATION_BUDGETS.pvMaxPJ}`,
+        ...(radMalus ? [`-${radMalus} Radiations`] : [])
+      ], `${sec.pv.max} PV`),
+
+      rdc: buildTip("Réserve de Dernière Chance max", [
+        derived.increvable
+          ? `Increvable (Trait) : fixé à ${CREATION_BUDGETS.rdcMaxPJ}`
+          : `VIG ${VIG} + FOR ${FOR} = ${VIG + FOR}`,
+        ...(!derived.increvable ? secSources.rdc : []),
+        ...(sec.rdc.mod && !derived.increvable ? [`${fmtSign(sec.rdc.mod)} Modificateur libre`] : []),
+        `Plafond PJ : ${CREATION_BUDGETS.rdcMaxPJ}`
+      ], `${sec.rdc.max} RDC`),
+
+      resPhys: buildTip("Résistance Physique & Esquive", [
+        `(ROB ${ROB} + VIG ${VIG}) × 2 = ${(ROB + VIG) * 2}`,
+        ...secSources.resPhys,
+        ...(sec.resPhys.mod ? [`${fmtSign(sec.resPhys.mod)} Modificateur libre`] : []),
+        ...(fragilite ? ["÷2 Fragilité osseuse"] : []),
+        ...(sys.sante?.defenseTotale ? ["×2 Défense totale"] : []),
+        ...(derived.prudenceExcessive ? ["×2 Prudence excessive"] : []),
+        `<em>Esquive (+${sec.esquive.value}) : ⌈(DIS ${DIS} + MAÎ ${MAI}) / 4⌉ = ${ceilDiv(DIS + MAI, 4)}${capReflexes ? ` + ⌈Réflexes ${capReflexes} / 2⌉ (+${ceilDiv(capReflexes, 2)})` : ""}${secSources.esquive.length ? ` · ${secSources.esquive.join(", ")}` : ""}</em>`
+      ], `${sec.resPhys.value} (+${sec.esquive.value} Esquive)`),
+
+      resMent: buildTip("Résistance Mentale", [
+        `(CAR ${CAR} + PRE ${PRE}) × 2 = ${(CAR + PRE) * 2}`,
+        ...(capEspritCritique ? [`+${capEspritCritique} Esprit critique (Capacité)`] : []),
+        ...secSources.resMent,
+        ...(sec.resMent.mod ? [`${fmtSign(sec.resMent.mod)} Modificateur libre`] : []),
+        ...(derived.prudenceExcessive ? ["×2 Prudence excessive"] : [])
+      ], sec.resMent.value),
+
+      aplomb: buildTip("Aplomb", [
+        `(CAR ${CAR} + DIS ${DIS}) × 2 = ${(CAR + DIS) * 2}`,
+        ...secSources.aplomb,
+        ...(sec.aplomb.mod ? [`${fmtSign(sec.aplomb.mod)} Modificateur libre`] : [])
+      ], sec.aplomb.value),
+
+      sb: buildTip("Seuil de Blessure", [
+        `ROB ${ROB} + VIG ${VIG} = ${ROB + VIG}`,
+        ...(capEndurance ? [`+${capEndurance} Endurance (Capacité)`] : []),
+        ...secSources.sb,
+        ...(sec.sb.mod ? [`${fmtSign(sec.sb.mod)} Modificateur libre`] : []),
+        ...(derived.age ? ["÷2 Âgé (Trait)"] : []),
+        ...(fragilite ? ["÷2 Fragilité osseuse"] : [])
+      ], sec.sb.value),
+
+      carrure: buildTip("Carrure", [
+        `(ROB ${ROB} + PRE ${PRE}) × 2 = ${(ROB + PRE) * 2}`,
+        ...secSources.carrure,
+        ...(sec.carrure.mod ? [`${fmtSign(sec.carrure.mod)} Modificateur libre`] : [])
+      ], sec.carrure.value),
+
+      rapidite: buildTip("Rapidité, Sprint & Saut", [
+        `(MAÎ ${MAI} + VIG ${VIG}) × 2 = ${(MAI + VIG) * 2}`,
+        ...secSources.rapidite,
+        ...(sec.rapidite.mod ? [`${fmtSign(sec.rapidite.mod)} Modificateur libre`] : []),
+        ...(anyJambe ? ["÷2 Blessure jambe/thorax"] : []),
+        `Gravité : ${grav.label}`,
+        `Sprint : ${derived.canSprint ? `${derived.sprint} m${derived.athletique ? " (Athlétique ×3)" : ""}` : "Impossible"}`,
+        `Saut : ${derived.canJump ? `${derived.saut} m${derived.athletique ? " (Athlétique Rap+2)" : " (Rap - Car)"}` : "Impossible"}`
+      ], `${sec.rapidite.value} m`)
+    };
+
+    derived.fortuneCapacites = Array.from(fortCapSet);
+    derived.adversiteCapacites = Array.from(advCapSet);
 
     sys.derived = derived;
   }
@@ -453,6 +625,74 @@ export class BanniereActor extends Actor {
       caleUsed += Number(c.system.espaceUnitaire || 1) * Number(c.system.quantite || 0);
     }
 
+    // Infobulles détaillées des 7 caractéristiques Vaisseau
+    const vTip = (title, lines, total) => [`<strong>${title}</strong>`, ...lines, `<strong>= ${total}</strong>`].join("<br>");
+    const shipTooltips = {
+      maniabilite: vTip("Maniabilité (DD Pilotage)", [
+        `Base châssis : ${stats.maniabilite.base}`,
+        ...(hasUtil("pilotage") ? ["-4 Pilotage assisté"] : []),
+        ...(stats.maniabilite.mod ? [`${stats.maniabilite.mod >= 0 ? "+" : ""}${stats.maniabilite.mod} Mod. libre`] : [])
+      ], stats.maniabilite.total),
+
+      resistance: vTip("Résistance", [
+        `Base châssis : ${stats.resistance.base}`,
+        ...(bonusPilote ? [`+${bonusPilote} Réflexes du pilote`] : []),
+        ...(combat.positionDefensive ? ["+4 Position / Manœuvre défensive"] : []),
+        ...(stats.resistance.mod ? [`${stats.resistance.mod >= 0 ? "+" : ""}${stats.resistance.mod} Mod. libre`] : []),
+        ...(Number(combat.brechesCoque || 0) >= 1 ? ["÷2 Brèche dans la coque"] : [])
+      ], stats.resistance.total),
+
+      bouclier: vTip("Bouclier (Bulle rosadienne)", [
+        ...(modeSecours === "normal"
+          ? propulseursActifs.map(m => {
+              const vm = getVarianteMoteur(m.system.variante);
+              const val = Math.max(0, Number(m.system.bouclier || 0) + Number(vm.bouclierMod || 0));
+              return `+${val} ${m.name}${vm.key ? ` (${vm.label})` : ""}`;
+            })
+          : (modeSecours === "generateur" ? ["+2 Générateur de secours"] : ["0 Voiles solaires"])),
+        ...(combat.boucliersOptimises ? ["+4 Boucliers optimisés"] : []),
+        ...(combat.amplificateurActif && hasUtil("amplificateur") ? ["×2 Amplificateur rosadien"] : []),
+        ...(combat.boucliersPirates ? ["0 Boucliers piratés !"] : []),
+        ...(stats.bouclier.mod ? [`${stats.bouclier.mod >= 0 ? "+" : ""}${stats.bouclier.mod} Mod. libre`] : [])
+      ], `+${stats.bouclier.total}`),
+
+      seuilAvarie: vTip("Seuil d'Avarie", [
+        `Base châssis : ${stats.seuilAvarie.base}`,
+        ...(modSeuilMoteurs ? [`${modSeuilMoteurs >= 0 ? "+" : ""}${modSeuilMoteurs} Variantes moteurs`] : []),
+        ...(stats.seuilAvarie.mod ? [`${stats.seuilAvarie.mod >= 0 ? "+" : ""}${stats.seuilAvarie.mod} Mod. libre`] : []),
+        ...(Number(combat.brechesCoque || 0) >= 1 ? ["÷2 Brèche dans la coque"] : [])
+      ], stats.seuilAvarie.total),
+
+      ordinav: vTip("Ordinav", [
+        `Base : ${stats.ordinav.base}`,
+        ...(stats.ordinav.surcadence ? ["+1 Surcadencé"] : []),
+        ...(optEffectif ? [`+${optEffectif} Optimisation (max +${optMax})`] : []),
+        ...(modOrdSE ? [`${modOrdSE >= 0 ? "+" : ""}${modOrdSE} Système d'exploitation`] : []),
+        ...(nbLogiciels ? [`-${nbLogiciels} Modules logiciels`] : []),
+        ...(ordHS ? [`⚠ Hors service (${stats.ordinav.horsServiceTours} tours)`] : [])
+      ], stats.ordinav.total),
+
+      brouillage: vTip("Brouillage", [
+        `Ordinav (${stats.ordinav.total}) × 3 = ${stats.ordinav.total * 3}`,
+        ...(countDecom ? [`+${countDecom * 3} Antenne(s) DECOM (${countDecom})`] : []),
+        ...(modBrouilSE ? [`${modBrouilSE >= 0 ? "+" : ""}${modBrouilSE} Système d'exploitation`] : []),
+        ...(combat.camoufleurActif && hasUtil("camoufleur") ? ["×2 Camoufleur actif"] : []),
+        ...(ordHS ? ["÷2 Ordinav hors service"] : [])
+      ], stats.brouillage.total),
+
+      rapidite: vTip("Rapidité (total)", [
+        ...(modeSecours === "normal"
+          ? propulseursActifs.map(m => {
+              const vm = getVarianteMoteur(m.system.variante);
+              const val = Math.max(0, Number(m.system.rapidite || 0) + Number(vm.rapiditeMod || 0));
+              return `+${val} ${m.name}${vm.key ? ` (${vm.label})` : ""}`;
+            })
+          : (modeSecours === "generateur" ? ["+5 Générateur de secours"] : [`+${sumRap} Voiles solaires (${stats.rapidite.zoneSolaire})`])),
+        ...(combat.moteursPousses ? ["+4 Moteurs poussés"] : []),
+        ...(stats.rapidite.mod ? [`${stats.rapidite.mod >= 0 ? "+" : ""}${stats.rapidite.mod} Mod. libre`] : [])
+      ], stats.rapidite.total)
+    };
+
     sys.derived = {
       initiative: stats.rapidite.total,
       modeSecours,
@@ -466,7 +706,8 @@ export class BanniereActor extends Actor {
       caleUsed,
       caleSurcharge: sys.caleMax > 0 && caleUsed > sys.caleMax,
       hasGist: gists.length > 0,
-      immobilise: propulseurs.length > 0 && propulseursActifs.length === 0 && modeSecours === "normal"
+      immobilise: propulseurs.length > 0 && propulseursActifs.length === 0 && modeSecours === "normal",
+      tooltips: shipTooltips
     };
   }
 
@@ -533,6 +774,16 @@ export class BanniereActor extends Actor {
     });
   }
 
+  hasCapacityFortune(capName) {
+    const n = normalizeText(capName);
+    return Boolean(this.system.derived?.fortuneCapacites?.includes(n));
+  }
+
+  hasCapacityAdversite(capName) {
+    const n = normalizeText(capName);
+    return Boolean(this.system.derived?.adversiteCapacites?.includes(n));
+  }
+
   async rollCapacite(capItem) {
     const val = Number(capItem.system.valeur || 0);
     const attrKey = capItem.system.attributLie || "caractere";
@@ -558,8 +809,8 @@ export class BanniereActor extends Actor {
       score,
       dieFaces,
       defaultDD: 10,
-      defaultFortune: Boolean(capItem.system.fortune || attr?.effectiveFortune),
-      defaultAdversite: Boolean(capItem.system.adversite || attr?.effectiveAdversite || hasHeavyOrInv || this.system.derived?.hasAnyBlessure),
+      defaultFortune: Boolean(capItem.system.fortune || this.hasCapacityFortune(capItem.name) || attr?.effectiveFortune),
+      defaultAdversite: Boolean(capItem.system.adversite || this.hasCapacityAdversite(capItem.name) || attr?.effectiveAdversite || hasHeavyOrInv || this.system.derived?.hasAnyBlessure),
       fortuneDisponible: Number(this.system.attributs?.fortune?.value || 0)
     });
     if (!res) return null;
@@ -616,6 +867,7 @@ export class BanniereActor extends Actor {
   rollMainsNues() { return rollMainsNues(this); }
   openBivouac() { return openBivouacDialog(this); }
   useConsommable(item) { return useConsommable(this, item); }
+  useMateriel(item) { return useMateriel(this, item); }
   useActivable(item) { return useActivable(this, item); }
   rollChasseursDePrimes() { return rollChasseursDePrimes(this); }
 

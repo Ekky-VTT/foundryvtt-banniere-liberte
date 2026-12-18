@@ -74,8 +74,8 @@ export function resolveShipOperator(vaisseau, { poste = "capitaine", capacite = 
       score: useCap ? capVal : Number(attr?.total || 0),
       hasCapacity: useCap,
       capacityVal: capVal,
-      fortune: Boolean(capItem?.system?.fortune || attr?.fortune),
-      adversite: Boolean(capItem?.system?.adversite || attr?.adversite),
+      fortune: Boolean(capItem?.system?.fortune || pj.hasCapacityFortune?.(capacite) || attr?.effectiveFortune),
+      adversite: Boolean(capItem?.system?.adversite || pj.hasCapacityAdversite?.(capacite) || attr?.effectiveAdversite),
       fortuneDisponible: Number(pj.system.attributs?.fortune?.value || 0),
       disabled: false
     };

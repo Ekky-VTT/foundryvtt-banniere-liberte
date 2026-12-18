@@ -18,6 +18,17 @@ import { CAPACITES_REF } from "../config/rules-config.mjs";
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
 /**
+ * Retourne le coût signé d'un Trait :
+ * - Trait négatif : toujours <= 0 (rapporte des points), qu'il soit saisi "2" ou "-2".
+ * - Trait positif : toujours >= 0 (coûte des points).
+ */
+function getSignedTraitCost(t) {
+  const raw = Number(t?.system?.cout ?? t?.cout ?? 0);
+  const cat = t?.system?.categorie || (raw < 0 ? "negatif" : "positif");
+  return cat === "negatif" ? -Math.abs(raw) : Math.abs(raw);
+}
+
+/**
  * Assistant de création de personnage (9 étapes du livre en 6 écrans) — ApplicationV2 (V13–V14).
  * Fonctionne avec les préréglages mécaniques intégrés ET découvre automatiquement
  * les compendiums/objets du monde ou d'un futur module d'import PDF.
@@ -39,6 +50,7 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
       attrDelta: BanniereCharacterCreator.#onAttrDelta,
       toggleTrait: BanniereCharacterCreator.#onToggleTrait,
       addCustomTrait: BanniereCharacterCreator.#onAddCustomTrait,
+      removeTrait: BanniereCharacterCreator.#onRemoveTrait,
       capDelta: BanniereCharacterCreator.#onCapDelta,
       toggleStartItem: BanniereCharacterCreator.#onToggleStartItem,
       finalize: BanniereCharacterCreator.#onFinalize
@@ -55,7 +67,7 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
   constructor(options = {}) {
     super(options);
     this.step = 1;
-    this.state = {
+    this.creatorState = {
       name: "Nouveau Pirate",
       img: "icons/svg/mystery-man.svg",
       age: "",
@@ -130,8 +142,8 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
   }
 
   _computePreview(catalog) {
-    const origine = catalog.origines[this.state.origineIdx] || catalog.origines[0];
-    const antecedent = this.state.antecedentIdx >= 0 ? catalog.antecedents[this.state.antecedentIdx] : null;
+    const origine = catalog.origines[this.creatorState.origineIdx] || catalog.origines[0];
+    const antecedent = this.creatorState.antecedentIdx >= 0 ? catalog.antecedents[this.creatorState.antecedentIdx] : null;
     const estAutomo = Boolean(origine?.system?.estAutomo);
     const estShahmarane = Boolean(origine?.system?.estShahmarane);
 
@@ -144,20 +156,23 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
       const base = CREATION_BUDGETS.attributBase
         + Number(origine?.system?.modifiers?.attributs?.[k] || 0)
         + Number(antecedent?.system?.modifiers?.attributs?.[k] || 0);
-      const spent = Number(this.state.attrSpent[k] || 0);
+      const spent = Number(this.creatorState.attrSpent[k] || 0);
       attrPointsSpent += spent;
       attrs[k] = { ...def, base, spent, total: Math.max(0, base + spent), editable: !def.isFortune || allowFortune };
     }
 
     // Traits budget (8 pts - Origine - Antécédent - Traits sélectionnés)
     const allTraits = [
-      ...catalog.traits.filter(t => this.state.selectedTraitKeys.includes(t.id)),
-      ...this.state.customTraits
-    ];
+      ...catalog.traits.filter(t => this.creatorState.selectedTraitKeys.includes(t.id)),
+      ...this.creatorState.customTraits
+    ].map(t => {
+      const signedCost = getSignedTraitCost(t);
+      return { ...t, signedCost, isNegatif: signedCost < 0 || t.system?.categorie === "negatif" };
+    });
     let traitSpent = Number(origine?.system?.cout || 0) + Number(antecedent?.system?.cout || 0);
     let bonusCapFromTraits = 0;
     for (const t of allTraits) {
-      traitSpent += Number(t.system?.cout ?? t.cout ?? 0);
+      traitSpent += t.signedCost;
       bonusCapFromTraits += Number(t.system?.modifiers?.budgetCapacites || 0);
     }
     const traitRemaining = CREATION_BUDGETS.traitPoints - traitSpent;
@@ -166,7 +181,7 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
     const freeCaps = new Set();
     for (const c of (origine?.system?.capacitesOffertes || [])) if (c) freeCaps.add(normalizeText(c));
     for (const c of (antecedent?.system?.capacitesOffertes || [])) if (c) freeCaps.add(normalizeText(c));
-    if (this.state.antecedentCapChoice) freeCaps.add(normalizeText(this.state.antecedentCapChoice));
+    if (this.creatorState.antecedentCapChoice) freeCaps.add(normalizeText(this.creatorState.antecedentCapChoice));
 
     const capBudget = CREATION_BUDGETS.capacitePoints
       + Number(origine?.system?.modifiers?.budgetCapacites || 0)
@@ -176,12 +191,14 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
     const capEntries = CAPACITES_REF.map(def => {
       const n = normalizeText(def.nom);
       const freeRank = freeCaps.has(n) ? 1 : 0;
-      const spent = Number(this.state.capSpent[def.nom] || 0);
+      const maxSpendable = Math.max(0, CREATION_BUDGETS.capaciteMaxSpend - freeRank);
+      const spent = Math.min(maxSpendable, Number(this.creatorState.capSpent[def.nom] || 0));
       capPointsSpent += spent;
-      const hasAntecedentBonus = Boolean(antecedent) && (freeRank + spent > 0);
-      const finalVal = freeRank + spent + (hasAntecedentBonus ? 1 : 0);
+      const baseRank = freeRank + spent;
+      const hasAntecedentBonus = Boolean(antecedent) && (baseRank > 0);
+      const finalVal = baseRank + (hasAntecedentBonus ? 1 : 0);
       const forbidden = (estAutomo && def.interditAutomo) || (def.restreint === "shahmaraneOuCobaye" && !estShahmarane);
-      return { ...def, freeRank, spent, hasAntecedentBonus, finalVal, forbidden };
+      return { ...def, freeRank, spent, maxSpendable, baseRank, hasAntecedentBonus, finalVal, forbidden };
     });
 
     const activeCapCount = capEntries.filter(c => c.finalVal > 0).length;
@@ -194,7 +211,7 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
       : CREATION_BUDGETS.baseSolars + unusedTraitsConvert * CREATION_BUDGETS.solarsPerUnusedTraitPoint;
 
     let cartCost = 0;
-    for (const id of this.state.cartItemIds) {
+    for (const id of this.creatorState.cartItemIds) {
       const it = catalog.shopGear.find(g => g.id === id);
       if (it) cartCost += Number(it.system?.prix || 0);
     }
@@ -226,10 +243,13 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
     };
 
     const errors = [];
-    if (!this.state.name.trim()) errors.push("Indiquez un nom de personnage.");
+    if (!this.creatorState.name.trim()) errors.push("Indiquez un nom de personnage.");
     if (attrPointsSpent !== CREATION_BUDGETS.attributPoints) errors.push(`Attributs : ${attrPointsSpent}/${CREATION_BUDGETS.attributPoints} pts répartis.`);
     if (traitRemaining < 0) errors.push(`Budget Traits dépassé (${traitRemaining}).`);
     if (allTraits.length < CREATION_BUDGETS.minExtraTraits) errors.push(`Minimum ${CREATION_BUDGETS.minExtraTraits} Traits requis en plus de l'Origine/Antécédent.`);
+    if (antecedent?.system?.capaciteChoix?.length && !this.creatorState.antecedentCapChoice) {
+      errors.push(`Choisissez la Capacité offerte par l'Antécédent (${antecedent.system.capaciteChoix.join(" ou ")}).`);
+    }
     if (capPointsSpent !== capBudget) errors.push(`Capacités : ${capPointsSpent}/${capBudget} pts répartis.`);
     if (activeCapCount > CREATION_BUDGETS.maxCapacitesCount) errors.push(`Maximum ${CREATION_BUDGETS.maxCapacitesCount} Capacités autorisées.`);
     if (cartCost > startSolars) errors.push(`Solars dépassés (${cartCost} / ${startSolars} ¤).`);
@@ -269,18 +289,26 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
       ...a,
       idx,
       disabled: preview.estAutomo ? !a.system.automoUniquement : Boolean(a.system.automoUniquement),
-      selected: this.state.antecedentIdx === idx
+      selected: this.creatorState.antecedentIdx === idx
     }));
 
     return {
       ...context,
       step: this.step,
-      state: this.state,
+      state: this.creatorState,
       catalog,
-      originesList: catalog.origines.map((o, idx) => ({ ...o, idx, selected: this.state.origineIdx === idx })),
+      originesList: catalog.origines.map((o, idx) => ({ ...o, idx, selected: this.creatorState.origineIdx === idx })),
       antecedentsList,
-      traitsList: catalog.traits.map(t => ({ ...t, selected: this.state.selectedTraitKeys.includes(t.id) })),
-      shopGear: catalog.shopGear.map(g => ({ ...g, inCart: this.state.cartItemIds.includes(g.id) })),
+      traitsList: catalog.traits.map(t => {
+        const signedCost = getSignedTraitCost(t);
+        return {
+          ...t,
+          signedCost,
+          isNegatif: signedCost < 0 || t.system?.categorie === "negatif",
+          selected: this.creatorState.selectedTraitKeys.includes(t.id)
+        };
+      }),
+      shopGear: catalog.shopGear.map(g => ({ ...g, inCart: this.creatorState.cartItemIds.includes(g.id) })),
       preview,
       budgets: CREATION_BUDGETS
     };
@@ -291,8 +319,8 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
     super._onRender(context, options);
     const root = this.element;
     root.querySelectorAll("[data-bind]").forEach(el => {
-      el.addEventListener("change", () => {
-        this.state[el.dataset.bind] = el.value;
+      el.addEventListener("input", () => {
+        this.creatorState[el.dataset.bind] = el.value;
       });
     });
   }
@@ -303,25 +331,31 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
 
   static #onPickPortrait() {
     const FP = foundry.applications.apps.FilePicker.implementation;
-    new FP({ type: "image", current: this.state.img, callback: p => { this.state.img = p; this.render(); } }).render(true);
+    new FP({ type: "image", current: this.creatorState.img, callback: p => { this.creatorState.img = p; this.render(); } }).render(true);
   }
 
   static #onSelectOrigine(_e, t) {
-    this.state.origineIdx = Number(t.dataset.idx);
-    this.state.antecedentIdx = -1;
-    this.state.antecedentCapChoice = "";
+    this.creatorState.origineIdx = Number(t.dataset.idx);
+    this.creatorState.antecedentIdx = -1;
+    this.creatorState.antecedentCapChoice = "";
     this.render();
   }
 
   static #onSelectAntecedent(_e, t) {
     const idx = Number(t.dataset.idx);
-    this.state.antecedentIdx = this.state.antecedentIdx === idx ? -1 : idx;
-    this.state.antecedentCapChoice = "";
+    if (this.creatorState.antecedentIdx === idx) {
+      this.creatorState.antecedentIdx = -1;
+      this.creatorState.antecedentCapChoice = "";
+    } else {
+      this.creatorState.antecedentIdx = idx;
+      const chosenAnt = this._catalog?.antecedents?.[idx];
+      this.creatorState.antecedentCapChoice = chosenAnt?.system?.capaciteChoix?.[0] || "";
+    }
     this.render();
   }
 
   static #onSelectAntecedentCapChoice(_e, t) {
-    this.state.antecedentCapChoice = t.dataset.cap;
+    this.creatorState.antecedentCapChoice = t.dataset.cap;
     this.render();
   }
 
@@ -334,16 +368,16 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
     if (!cur || !cur.editable) return;
     if (delta > 0 && (prev.attrRemaining <= 0 || cur.total >= CREATION_BUDGETS.attributMax)) return;
     if (delta < 0 && cur.spent <= 0) return;
-    this.state.attrSpent[key] = Math.max(0, cur.spent + delta);
+    this.creatorState.attrSpent[key] = Math.max(0, cur.spent + delta);
     this.render();
   }
 
   static #onToggleTrait(_e, t) {
     const id = t.dataset.id;
-    if (this.state.selectedTraitKeys.includes(id)) {
-      this.state.selectedTraitKeys = this.state.selectedTraitKeys.filter(x => x !== id);
+    if (this.creatorState.selectedTraitKeys.includes(id)) {
+      this.creatorState.selectedTraitKeys = this.creatorState.selectedTraitKeys.filter(x => x !== id);
     } else {
-      this.state.selectedTraitKeys.push(id);
+      this.creatorState.selectedTraitKeys.push(id);
     }
     this.render();
   }
@@ -351,31 +385,48 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
   static async #onAddCustomTrait() {
     const root = this.element;
     const name = root.querySelector("#bdl-custom-trait-name")?.value?.trim();
-    const cout = Number(root.querySelector("#bdl-custom-trait-cout")?.value || 0);
+    const catSelect = root.querySelector("#bdl-custom-trait-cat")?.value || "positif";
+    const rawCout = Number(root.querySelector("#bdl-custom-trait-cout")?.value || 0);
     if (!name) return;
-    this.state.customTraits.push({
+    const isNeg = catSelect === "negatif" || rawCout < 0;
+    const signedCout = isNeg ? -Math.abs(rawCout) : Math.abs(rawCout);
+    this.creatorState.customTraits.push({
       id: `custom-${Date.now()}`,
       name,
-      system: { categorie: cout < 0 ? "negatif" : "positif", cout, description: "" }
+      system: { categorie: isNeg ? "negatif" : "positif", cout: signedCout, description: "" }
     });
+    this.render();
+  }
+
+  static #onRemoveTrait(_e, t) {
+    const id = t.dataset.id;
+    this.creatorState.customTraits = this.creatorState.customTraits.filter(x => x.id !== id);
+    this.creatorState.selectedTraitKeys = this.creatorState.selectedTraitKeys.filter(x => x !== id);
     this.render();
   }
 
   static #onCapDelta(_e, t) {
     const nom = t.dataset.cap;
     const delta = Number(t.dataset.delta);
-    const cur = Number(this.state.capSpent[nom] || 0);
-    const next = Math.max(0, Math.min(CREATION_BUDGETS.capaciteMaxSpend, cur + delta));
-    this.state.capSpent[nom] = next;
+    const preview = this._computePreview(this._catalog);
+    const entry = preview.capEntries.find(c => c.nom === nom);
+    if (!entry || entry.forbidden) return;
+    if (delta > 0) {
+      if (preview.capRemaining <= 0) return;
+      if (entry.spent >= entry.maxSpendable) return;
+      if (entry.baseRank === 0 && preview.activeCapCount >= CREATION_BUDGETS.maxCapacitesCount) return;
+    }
+    const next = Math.max(0, Math.min(entry.maxSpendable, entry.spent + delta));
+    this.creatorState.capSpent[nom] = next;
     this.render();
   }
 
   static #onToggleStartItem(_e, t) {
     const id = t.dataset.id;
-    if (this.state.cartItemIds.includes(id)) {
-      this.state.cartItemIds = this.state.cartItemIds.filter(x => x !== id);
+    if (this.creatorState.cartItemIds.includes(id)) {
+      this.creatorState.cartItemIds = this.creatorState.cartItemIds.filter(x => x !== id);
     } else {
-      this.state.cartItemIds.push(id);
+      this.creatorState.cartItemIds.push(id);
     }
     this.render();
   }
@@ -392,21 +443,21 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
     const attrPayload = {};
     for (const a of preview.attrs) {
       if (a.isFortune) {
-        attrPayload.fortune = { value: a.total, max: a.total };
+        attrPayload.fortune = { value: a.total, max: CREATION_BUDGETS.attributBase, ajouts: a.spent };
       } else {
-        attrPayload[a.key] = { value: CREATION_BUDGETS.attributBase + a.spent };
+        attrPayload[a.key] = { value: CREATION_BUDGETS.attributBase, ajouts: a.spent };
       }
     }
 
     const actor = await Actor.create({
-      name: this.state.name.trim() || "Nouveau Pirate",
+      name: this.creatorState.name.trim() || "Nouveau Pirate",
       type: "personnage",
-      img: this.state.img,
+      img: this.creatorState.img,
       system: {
         identite: {
-          age: this.state.age,
-          navire: this.state.navire,
-          concept: this.state.concept,
+          age: this.creatorState.age,
+          navire: this.creatorState.navire,
+          concept: this.creatorState.concept,
           crimes: preview.antecedent ? preview.antecedent.name : ""
         },
         prime: preview.prime,
@@ -449,7 +500,7 @@ export class BanniereCharacterCreator extends HandlebarsApplicationMixin(Applica
     embedded.push(foundry.utils.deepClone(DEFAULT_COMMUNICATOR));
 
     // Achats de départ
-    for (const id of this.state.cartItemIds) {
+    for (const id of this.creatorState.cartItemIds) {
       const g = catalog.shopGear.find(x => x.id === id);
       if (g) {
         if (g.source === "pack") {

@@ -16,6 +16,14 @@
       </div>
     </div>
     <div class="bdl-panel">
+      <div class="bdl-panel-title"><span>Modificateurs d'Attributs (modifie le score de Base)</span></div>
+      <div class="bdl-grid-4">
+        {{#each attributs}}
+          <div class="bdl-field"><label>{{this.short}}</label><input type="number" name="system.modifiers.attributs.{{this.key}}" value="{{lookup ../system.modifiers.attributs this.key}}" /></div>
+        {{/each}}
+      </div>
+    </div>
+    <div class="bdl-panel">
       <div class="bdl-panel-title"><span>Modificateurs de Secondaires</span></div>
       <div class="bdl-grid-4">
         <div class="bdl-field"><label>Rés. Phys.</label><input type="number" name="system.modifiers.secondaires.resPhys" value="{{system.modifiers.secondaires.resPhys}}" /></div>

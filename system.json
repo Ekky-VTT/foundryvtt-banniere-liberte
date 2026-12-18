@@ -2,7 +2,7 @@
   "id": "la-banniere-de-la-liberte",
   "title": "La Bannière de la Liberté",
   "description": "Système non-officiel pour le jeu de rôle La Bannière de la Liberté sur Foundry VTT (Moteur 3d). La Bannière de la Liberté est un jeu de rôle créé par Julien Pirou (Empyreal Media Productions : https://empyreal.pirou.games/BanLib).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "socket": true,
   "compatibility": {
     "minimum": "13",
