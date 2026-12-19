@@ -1,0 +1,77 @@
+<div class="bdl-root">
+  <section class="bdl-scroll">
+    <!-- ÉTAPE 1 : SÉLECTION DU PDF -->
+    <div class="bdl-panel">
+      <div class="bdl-panel-title">
+        <span><i class="fa-solid fa-file-pdf"></i> 1. Sélection du PDF officiel</span>
+        <span class="bdl-hint">Traitement 100 % local dans votre navigateur</span>
+      </div>
+      <div class="bdl-importer-dropzone">
+        <p style="margin:0">Sélectionnez votre copie légale de <strong>La Bannière de la Liberté — Règles &amp; Univers (PDF)</strong>.</p>
+        <input type="file" id="bdl-pdf-file-input" accept="application/pdf,.pdf" {{#if st.busy}}disabled{{/if}} />
+        {{#if st.fileName}}
+          <span class="bdl-badge bdl-badge-amber"><i class="fa-solid fa-check"></i> {{st.fileName}}</span>
+        {{/if}}
+        <button type="button" class="bdl-btn bdl-btn-amber" data-action="analyzePdf" {{#if disableAnalyze}}disabled{{/if}}>
+          <i class="fa-solid fa-magnifying-glass"></i> Analyser le PDF
+        </button>
+      </div>
+
+      {{#if st.progressLabel}}
+        <div class="bdl-mt-sm">
+          <div class="bdl-hint">{{st.progressLabel}} ({{st.progressPct}} %)</div>
+          <div class="bdl-importer-progress-wrap">
+            <div class="bdl-importer-progress-bar" style="width:{{st.progressPct}}%"></div>
+          </div>
+        </div>
+      {{/if}}
+    </div>
+
+    <!-- ÉTAPE 2 : APERÇU & SÉLECTION DES COMPENDIUMS -->
+    {{#if st.analyzed}}
+      <div class="bdl-panel">
+        <div class="bdl-panel-title">
+          <span><i class="fa-solid fa-boxes-stacked"></i> 2. Contenu détecté ({{totalSelectedDocs}} documents sélectionnés)</span>
+          <div class="bdl-item-controls">
+            <select id="bdl-import-mode" title="Comportement si les compendiums existent déjà">
+              <option value="merge" {{#if (eq st.mode 'merge')}}selected{{/if}}>Fusionner / Mettre à jour</option>
+              <option value="replace" {{#if (eq st.mode 'replace')}}selected{{/if}}>Remplacer intégralement</option>
+            </select>
+            <button type="button" class="bdl-btn bdl-btn-sm" data-action="selectAll">Tout / Aucun</button>
+          </div>
+        </div>
+
+        <div class="bdl-importer-cat-grid">
+          {{#each categories}}
+            <div class="bdl-importer-cat-card {{#if this.selected}}selected{{/if}}" data-action="toggleCategory" data-key="{{this.key}}">
+              <div>
+                <strong>{{this.label}}</strong>
+                <div class="bdl-item-meta">{{this.docType}} · pack <code>world.{{this.packName}}</code></div>
+              </div>
+              <span class="bdl-badge {{#if (gt this.count 0)}}bdl-badge-fort{{else}}bdl-badge-adv{{/if}}">{{this.count}}</span>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    {{/if}}
+
+    <!-- JOURNAL D'OPÉRATIONS -->
+    {{#if st.logs.length}}
+      <div class="bdl-panel">
+        <div class="bdl-panel-title"><span><i class="fa-solid fa-terminal"></i> Journal d'importation</span></div>
+        <div class="bdl-importer-log">
+          {{#each st.logs}}
+            <div>{{this}}</div>
+          {{/each}}
+        </div>
+      </div>
+    {{/if}}
+  </section>
+
+  <footer class="bdl-footer-bar">
+    <span class="bdl-hint">Les Compendiums créés sont locaux à ce Monde Foundry et automatiquement reliés au Générateur &amp; à la Boutique.</span>
+    <button type="button" class="bdl-btn bdl-btn-success" data-action="runImport" {{#if disableImport}}disabled{{/if}}>
+      <i class="fa-solid fa-download"></i> Importer dans les Compendiums ({{totalSelectedDocs}})
+    </button>
+  </footer>
+</div>

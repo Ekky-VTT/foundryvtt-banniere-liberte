@@ -27,6 +27,7 @@ import { VaisseauSheet } from "./sheets/vaisseau-sheet.mjs";
 import { createTypedItemSheet } from "./sheets/item-sheet.mjs";
 import { BanniereCharacterCreator } from "./apps/character-creator.mjs";
 import { BanniereShop } from "./apps/shop.mjs";
+import { BdlPdfImporterApp, registerWorldBdlPacks } from "./apps/pdf-importer.mjs";
 import {
   rollDegatsPersonnage,
   applyDegatsPersonnage,
@@ -171,12 +172,13 @@ Hooks.once("init", async function () {
     return arr;
   });
 
-  // 6. API globale + Registre extensible pour futur module d'import PDF
+  // 6. API globale + Registre extensible des Compendiums Monde
   game.laBanniere = {
     SYSTEM_ID,
     SYSTEM_PATH,
     openCharacterCreator: () => new BanniereCharacterCreator().render({ force: true }),
     openShop: (actor = null) => new BanniereShop({ actor }).render({ force: true }),
+    openPdfImporter: () => new BdlPdfImporterApp().render({ force: true }),
 
     /**
      * Permet à un module externe (ex. importateur PDF personnel) d'enregistrer un compendium
@@ -191,6 +193,13 @@ Hooks.once("init", async function () {
 
     getRegisteredPacks: (category) => Array.from(REGISTERED_CONTENT_PACKS.get(category) || [])
   };
+});
+
+/* ------------------------------------------------------------------------- */
+/*  READY : ENREGISTREMENT DES COMPENDIUMS MONDE IMPORTÉS                    */
+/* ------------------------------------------------------------------------- */
+Hooks.once("ready", () => {
+  registerWorldBdlPacks();
 });
 
 /* ------------------------------------------------------------------------- */
@@ -327,6 +336,31 @@ Hooks.on("renderActorDirectory", (_app, html) => {
   btn.addEventListener("click", (ev) => {
     ev.preventDefault();
     game.laBanniere?.openCharacterCreator();
+  });
+
+  const actionsBar = header.querySelector(".header-actions");
+  if (actionsBar) actionsBar.insertAdjacentElement("afterend", btn);
+  else header.appendChild(btn);
+});
+
+Hooks.on("renderCompendiumDirectory", (_app, html) => {
+  if (!game.user?.isGM) return;
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  if (!root) return;
+
+  root.querySelectorAll(".bdl-pdf-import-dir-btn").forEach(el => el.remove());
+
+  const header = root.querySelector(".directory-header");
+  if (!header) return;
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "bdl-pdf-import-dir-btn";
+  btn.innerHTML = `<i class="fa-solid fa-file-pdf"></i> Importer PDF officiel`;
+  btn.title = "Importer les objets, vaisseaux, traits, capacités et PNJ depuis votre PDF officiel dans les Compendiums de ce monde";
+  btn.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    game.laBanniere?.openPdfImporter();
   });
 
   const actionsBar = header.querySelector(".header-actions");

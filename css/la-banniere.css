@@ -923,3 +923,96 @@ button.bdl-item-row.bdl-btn-active .bdl-item-meta {
 .bdl-root [data-tooltip] {
   cursor: help;
 }
+
+/* ========================================================================= */
+/*  IMPORTATEUR PDF OFFICIEL (BOUTON COMPENDIUMS + FENÊTRE APPV2)            */
+/* ========================================================================= */
+.bdl-pdf-import-dir-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(100% - 12px);
+  margin: 6px;
+  min-height: 30px;
+  padding: 5px 10px;
+  background: linear-gradient(180deg, #162a45 0%, #0f1d31 100%);
+  color: var(--bdl-amber);
+  border: 1px solid var(--bdl-amber);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bdl-pdf-import-dir-btn:hover {
+  background: linear-gradient(180deg, #273e5f 0%, #172a45 100%);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+}
+
+.bdl-importer-dropzone {
+  border: 2px dashed rgba(56, 189, 248, 0.45);
+  border-radius: 8px;
+  padding: 18px;
+  text-align: center;
+  background: rgba(14, 165, 233, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.bdl-importer-progress-wrap {
+  width: 100%;
+  height: 10px;
+  background: #070b12;
+  border: 1px solid var(--bdl-border);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.bdl-importer-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, var(--bdl-cyan), var(--bdl-amber));
+  transition: width 0.2s ease;
+}
+
+.bdl-importer-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.bdl-importer-cat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bdl-bg-card);
+  border: 1px solid var(--bdl-border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.bdl-importer-cat-card.selected {
+  border-color: var(--bdl-cyan);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.bdl-importer-log {
+  background: #070b12;
+  border: 1px solid var(--bdl-border);
+  border-radius: 5px;
+  padding: 8px 10px;
+  max-height: 140px;
+  overflow-y: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--bdl-text-muted);
+}
